@@ -4,7 +4,7 @@ Périmètre révisé le 09/12/2026 : E1–E5. E6 est retirée ; aucune règle Az
 
 ## Architecture de l'infrastructure en production
 
-![Architecture cible, non encore déployée](architecture.svg)
+![Architecture déployée et vérifiée](architecture.svg)
 
 HTTPS vers Container Apps dans l'environnement partagé. Agent : GitHub OAuth puis session Portelune vérifiée par l’API ; candidat : lien limité au dépôt. L'API et le job de purge accèdent au stockage Blob privé par identité managée. Les journaux applicatifs utiles au diagnostic n’incluent ni jeton ni document. Les identités GitHub plan et déploiement sont distinctes, selon `AZURE.md`. GHCR contient le code et ses dépendances, jamais les documents.
 
@@ -48,14 +48,13 @@ Les règles de protection GitHub sont des contrôles externes : les fichiers YAM
 
 ### Résultats
 
-| Résultat | Contrôle | Corrigé ou accepté | Justification | Lien |
-|---|---|---|---|---|
-| Parcours et contrôles Python réussis | pytest | Vérifié localement | Rapports réels dans `evidence/local/`, manifeste des fichiers testés | [Preuves](preuves.md) |
-| Trois scénarios Terraform simulés réussis | terraform test | Vérifié localement | Fournisseur mocké ; aucun accès/déploiement Azure | [Tests](../../terraform/tests/architecture.tftest.hcl) |
-| Configuration Terraform valide | terraform validate | Vérifié localement | Fournisseur officiel azurerm 4.81.0, verrous Mac et Linux | [Preuves](preuves.md) |
-| Zéro vulnérabilité connue sur 24 dépendances | pip-audit | Vérifié localement le 08/12 | Résultat limité à la base interrogée à cet instant ; pas un scan d'image | [Preuves](preuves.md) |
-| AZU-0012 : endpoint réseau du stockage non restreint | Trivy IaC | Exception proposée, non approuvée | Blob anonyme et clés interdits ; réseau dédié indisponible ; démo sans données réelles ; expiration 11/12 | [Exception](../../.trivyignore.yaml) |
-| Compte invité connecté ; accès OIDC de lecture vérifié | Inspection locale et CI | Lecture vérifiée | Droits annuaire utilisateur limités ; droits deploy à tester par job protégé | [Mise en service](mise-en-service.md) |
-| Runs CI et scan d’image réels ; aucun déploiement | GitHub / Azure | À réaliser | PR n°1 approuvée et fusionnée ; image publique construite et scannée ; attestation corrigée et vérifiée ; variante OAuth et déploiement à terminer | [Preuves attendues](preuves.md) |
+| Résultat | Preuve et limite |
+|---|---|
+| Tests et contrôles réels | Derniers contrôles de la PR 11 : 71 tests Python, 3 JavaScript et 4 scénarios Terraform simulés ; CI et audit Azure verts. Les simulations ne prouvent pas à elles seules Azure. |
+| Livraison réelle | [Pipeline](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061) : approbation, plan complet contrôlé et apply réussis. Son contrôle immédiat a échoué trop tôt ; digest et version ont ensuite été confirmés par [lecture indépendante](preuves/revision-verifiee.json). |
+| Parcours réel | [Treize étapes HTTPS et OAuth](preuves/parcours-api-azure.json), avec PDF fictif, accès anonymes et session révoquée refusés. |
+| Exploitation réelle | [Contrôle final](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48394453802) : observation ARM sans écart et rescan de l’image déployée. |
+| Dérive contrôlée | Étiquette ajoutée, détectée, restaurée par le pipeline ; [registre des preuves](preuves.md). |
+| Exception réseau AZU-0012 | Documentée et incluse dans les PR revues ; démonstration fictive uniquement, expiration 11/12. Pas de validation client pour des documents réels. |
 
-Les exécutions distantes du 09/12 et leurs résultats rouges/verts sont détaillés dans [le registre des preuves](preuves.md). La base du conteneur a été corrigée après un scan réellement bloquant. La variante OAuth retire la dépendance à la gestion des inscriptions Entra pour les agents ; elle doit produire ses propres runs et preuves de parcours réels.
+La surveillance observe les champs ARM des huit ressources gérées, pas tous les champs calculés du fournisseur ni les objets hors inventaire. E4 reste une organisation à finaliser : aucun incident critique réellement traité sous 72 h n’est inventé.

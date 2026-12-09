@@ -1,0 +1,12 @@
+{
+  "source_report_sha256": "220b83528a42b2151bf29cf698dc212ea28dc3b398707209f0a4f82ab51304de",
+  "source_deployment_commit": "da9f813a1be7ec327dba99ca91f9bede2ca7fc9b",
+  "source_deployment_image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:fcb986d63e491e29f8dbd50ceb47431e1c1900b2d24c7445a44d113d5dc4fc63",
+  "final_state_sha256": "b73230d5e8ffeb206d0b848c217c93fb84b965205b839391372e7753276252db",
+  "video_sha256": "3078e5833c3f2d760d19ae99969229744a269602fcc385d3fc6659b9bbda91bc",
+  "duration_seconds": 180.0,
+  "frames": 1800,
+  "format": "1280x720 H.264, no audio, French captions",
+  "method": "Presentation generated from recorded real Azure API responses; not a continuous screen capture",
+  "no_secret_exported": true
+}

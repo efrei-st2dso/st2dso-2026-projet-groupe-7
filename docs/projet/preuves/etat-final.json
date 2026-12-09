@@ -1,0 +1,71 @@
+{
+  "recorded_at_utc": "2026-12-09T20:15:48.874023+00:00",
+  "azure_deployed": true,
+  "deployment_status": "apply succeeded; automatic check observed old ready revision; independent read-only verification succeeded",
+  "commit": "39d0f7949b7f664aeddcf05b8d4bd7b9b27906e3",
+  "deployment_run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061",
+  "published_image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:990e3780adc5fd7c5a1b1c1b3bc35b75d324864e14d359ee2b5bb8291b6c69aa",
+  "image_scan_high_critical": 0,
+  "sbom_components": 64,
+  "quality": "success",
+  "azure_plan": "success",
+  "image_and_attestation": "success",
+  "drift_demonstration_summary": "Étiquette détectée, restaurée par Terraform ; contrôle final sans écart.",
+  "running_image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:990e3780adc5fd7c5a1b1c1b3bc35b75d324864e14d359ee2b5bb8291b6c69aa",
+  "running_revision": "projet-g7-portelune--0000001",
+  "served_version": {
+    "commit": "39d0f7949b7f664aeddcf05b8d4bd7b9b27906e3",
+    "pipeline": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061"
+  },
+  "attestation_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/attestations/78852003",
+  "application_url": "https://projet-g7-portelune.wonderfulcliff-67725120.francecentral.azurecontainerapps.io",
+  "api_real_azure_test": "passed",
+  "api_report": "Verification-API-Azure-Portelune.json",
+  "baseline_operations_run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48382857773",
+  "deployment_approved_by": "ayms94",
+  "baseline_operations_result": "image scan passed; Terraform refresh failed before a drift report",
+  "observation_fix_pr_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/pull/10",
+  "demo_deployment": {
+    "commit": "da9f813a1be7ec327dba99ca91f9bede2ca7fc9b",
+    "running_image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:fcb986d63e491e29f8dbd50ceb47431e1c1900b2d24c7445a44d113d5dc4fc63",
+    "running_revision": "projet-g7-portelune--l87owq6",
+    "deployment_run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48380396947",
+    "attestation_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/attestations/78833563",
+    "application_url": "https://projet-g7-portelune.wonderfulcliff-67725120.francecentral.azurecontainerapps.io",
+    "served_version": {
+      "commit": "da9f813a1be7ec327dba99ca91f9bede2ca7fc9b",
+      "pipeline": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48380396947"
+    }
+  },
+  "observation_fix_merged_prs": [
+    10,
+    11
+  ],
+  "baseline_clean_operations_run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388525905",
+  "controlled_drift_run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388595889",
+  "drift_run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48389852016",
+  "controlled_drift_status": "success",
+  "drift_detected": true,
+  "drift_detection_result": "Expected failure: only vault storage tags differ; no read error",
+  "recovery_run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061",
+  "e5_approved_by": "Maxiiime78",
+  "quality_python_tests": 71,
+  "quality_application_line_coverage": 0.9529,
+  "purge_execution_observed": true,
+  "purge_execution_status": "Succeeded",
+  "drift_detection_image_scan": "success",
+  "recovery_workflow_conclusion": "failure at immediate readiness check; fix prepared",
+  "recovery_apply": "success: 0 added, 3 changed, 0 destroyed",
+  "ready_revision_verified": true,
+  "clean_operations_run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48394453802",
+  "e5_complete": true,
+  "purge_execution": {
+    "name": "projet-g7-portelune-purge-29947440",
+    "start": "2026-12-09T20:00:00+00:00",
+    "end": "2026-12-09T20:00:27+00:00",
+    "status": "Succeeded",
+    "physical_purge_after_30_days_claimed": false
+  },
+  "local_python_tests": 79,
+  "readiness_fix_local_test": "8 scenarios plus real read-only verification, passed"
+}

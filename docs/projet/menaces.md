@@ -4,7 +4,7 @@
 
 Exigences évaluées : E1 à E5. E6 a été retirée du sujet (confirmation du groupe, 09/12/2026).
 
-Coffre de documents de test pour une agence locative : dépôt anonyme par lien, consultation par l'agent propriétaire, décision et suppression à J+30. Frontière de confiance entre candidat, API, identité GitHub OAuth, Blob privé et chaîne GitHub/Azure. Méthode : actifs → acteurs/points d'entrée → scénarios → impact/probabilité → contrôles. P1 = fuite ou compromission de production ; P2 = disponibilité et exploitation. Architecture cible, pas encore déployée.
+Coffre de documents de test pour une agence locative : dépôt anonyme par lien, consultation par l'agent propriétaire, décision et suppression à J+30. Frontière de confiance entre candidat, API, identité GitHub OAuth, Blob privé et chaîne GitHub/Azure. Méthode : actifs → acteurs/points d'entrée → scénarios → impact/probabilité → contrôles. P1 = fuite ou compromission de production ; P2 = disponibilité et exploitation. Architecture déployée et parcours réel vérifié ; voir le registre des preuves datées.
 
 ## Menaces retenues
 

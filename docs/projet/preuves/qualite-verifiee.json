@@ -1,0 +1,15 @@
+{
+  "source_commit": "39d0f7949b7f664aeddcf05b8d4bd7b9b27906e3",
+  "run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061",
+  "python_junit": {
+    "tests": 71,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "application_line_coverage": 0.9529,
+  "javascript_tests": 3,
+  "terraform_mock_scenarios": 4,
+  "remote_quality_job": "success",
+  "secrets_exported": false
+}

@@ -1,0 +1,10 @@
+{
+  "recorded_at_utc": "2026-12-09T19:45:49.218570+00:00",
+  "test": "Controlled metadata tag outside Terraform",
+  "resource": "azurerm_storage_account.vault",
+  "tag": "portelune_drift_probe",
+  "value": "controlled-demo",
+  "documents_modified": false,
+  "network_or_permissions_modified": false,
+  "reconcile_through_reviewed_terraform_pipeline": true
+}
