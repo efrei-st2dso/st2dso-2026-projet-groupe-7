@@ -1,0 +1,11 @@
+misconfigurations:
+  - id: AZU-0012
+    paths:
+      - terraform/main.tf
+    statement: >-
+      Exception proposée pour la démonstration de groupe uniquement : environnement
+      Container Apps partagé sans sous-réseau dédié, donc pas de Private Endpoint
+      utilisable sans modification de l'infrastructure du formateur. Blob anonyme
+      et clés partagées désactivés ; TLS 1.2 et identité managée obligatoires.
+      Aucune donnée personnelle réelle. Revoir avant tout usage réel et après le rendu.
+    expired_at: 2026-12-11

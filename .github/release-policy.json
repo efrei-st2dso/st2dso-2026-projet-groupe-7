@@ -1,0 +1,33 @@
+{
+  "known_group_members": [
+    "Dooblax",
+    "Maxiiime78",
+    "ayms94",
+    "cher0ku93"
+  ],
+  "employee_approvers": [
+    "Maxiiime78",
+    "ayms94",
+    "cher0ku93"
+  ],
+  "esn_login": "Dooblax",
+  "ci_minutes_budget": null,
+  "verified_at": "2026-12-09T09:16:41.992732+00:00",
+  "status": "GitHub protections verified; Entra agent configuration and independent PR approval pending; no deployment",
+  "roles_assigned_on": "2026-12-08",
+  "assignment_basis": "Choix du scénario autorisé par Ilyès ; ne décrit pas les employeurs réels.",
+  "protection_evidence": "docs/projet/protections.json",
+  "requirements_in_scope": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "requirements_withdrawn": {
+    "E6": {
+      "confirmed_on": "2026-12-09",
+      "basis": "Retrait par le formateur confirmé par Ilyès dans le chat."
+    }
+  }
+}

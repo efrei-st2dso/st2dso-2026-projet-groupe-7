@@ -1,0 +1,104 @@
+name: Operations - drift and vulnerability watch
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portelune-operations
+  cancel-in-progress: false
+jobs:
+  deployed-state:
+    if: vars.PROTECTIONS_VERIFIED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      image: ${{ steps.state.outputs.image }}
+    env:
+      ARM_USE_OIDC: 'true'
+      ARM_USE_AZUREAD: 'true'
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID_PLAN }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TFSTATE_RESOURCE_GROUP: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+      TFSTATE_STORAGE_ACCOUNT: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+      TFSTATE_CONTAINER: ${{ vars.TFSTATE_CONTAINER }}
+      TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
+      TF_VAR_location: ${{ vars.AZURE_LOCATION }}
+      TF_VAR_container_app_environment_id: ${{ vars.AZURE_CONTAINER_APP_ENVIRONMENT_ID }}
+      TF_VAR_entra_tenant_id: ${{ vars.AZURE_TENANT_ID }}
+      TF_VAR_entra_audience: ${{ vars.ENTRA_AUDIENCE }}
+      TF_VAR_agent_object_ids: ${{ vars.AGENT_OBJECT_IDS }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID_PLAN }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Read production image from remote state
+        id: state
+        run: |
+          set -euo pipefail
+          bash scripts/backend.sh
+          image="$(terraform -chdir=terraform output -raw image)"
+          echo "image=$image" >>"$GITHUB_OUTPUT"
+          echo "TF_VAR_image=$image" >>"$GITHUB_ENV"
+      - name: Detect out-of-band changes (no apply)
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          set +e
+          terraform -chdir=terraform plan -refresh-only -detailed-exitcode -input=false -out=/tmp/drift.tfplan >/tmp/drift-log.txt 2>&1
+          status=$?
+          set -e
+          if [ "$status" = 1 ]; then
+            echo 'Drift check failed; inspect permissions/provider errors on the runner.' >&2
+            exit 1
+          fi
+          terraform -chdir=terraform show -json /tmp/drift.tfplan >/tmp/drift.json
+          python scripts/drift_summary.py /tmp/drift.json >evidence/drift.json
+          if [ "$status" = 2 ]; then
+            echo 'Infrastructure drift detected. Notify on-call; do not reconcile manually.' >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: operations-drift
+          path: evidence/
+          retention-days: 30
+  production-image:
+    needs: deployed-state
+    # Run even when drift was detected, as long as the state image was obtained.
+    if: always() && needs.deployed-state.outputs.image != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - run: mkdir -p evidence
+      - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          version: v0.76.1
+          image-ref: ${{ needs.deployed-state.outputs.image }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          format: json
+          output: evidence/production-scan.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: operations-production-image
+          path: evidence/
+          retention-days: 30

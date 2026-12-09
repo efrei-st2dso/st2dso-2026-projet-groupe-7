@@ -1,0 +1,5 @@
+# Rôles du scénario Portelune attribués le 08/12/2026 sur instruction d’Ilyès.
+# ESN : @Dooblax — contribution autorisée, aucune approbation de production.
+# Activer « Require review from Code Owners » dans les protections GitHub.
+# Une ligne de CODEOWNERS ne crée ni permission ni protection à elle seule.
+* @Maxiiime78 @ayms94 @cher0ku93

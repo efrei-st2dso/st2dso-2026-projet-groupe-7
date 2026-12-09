@@ -1,0 +1,44 @@
+{
+  "verified_at": "2026-12-09T09:16:41.992732+00:00",
+  "repository": "efrei-st2dso/st2dso-2026-projet-groupe-7",
+  "effective_roles": {
+    "fadao23": "admin",
+    "cher0ku93": "admin",
+    "Maxiiime78": "admin",
+    "Dooblax": "write",
+    "ayms94": "admin"
+  },
+  "main": {
+    "required_reviews": 1,
+    "last_push_requires_independent_review": true,
+    "required_checks": [
+      "quality",
+      "container-security",
+      "audit"
+    ],
+    "enforced_for_administrators": true
+  },
+  "production": {
+    "reviewers": [
+      "Maxiiime78",
+      "ayms94",
+      "cher0ku93"
+    ],
+    "prevent_self_review": true,
+    "can_admins_bypass": false,
+    "branches": [
+      "main"
+    ]
+  },
+  "course_repository_team_permissions_unchanged": true,
+  "deployment_performed": false,
+  "pull_request": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/pull/1",
+  "requirements_in_scope": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "requirement_E6_withdrawn_on": "2026-12-09"
+}

@@ -1,0 +1,16 @@
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.sqlite*
+.env
+!.env.example
+terraform/.terraform/
+*.tfstate*
+*.tfplan
+terraform/*.tfvars
+!terraform/example.tfvars
+evidence/local/
