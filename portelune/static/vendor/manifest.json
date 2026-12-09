@@ -1,0 +1,11 @@
+{
+  "package": "@azure/msal-browser",
+  "version": "5.31.1",
+  "source": "https://registry.npmjs.org/@azure/msal-browser/-/msal-browser-5.31.1.tgz",
+  "archive_integrity": "sha512-DUthLEckBls+DlmJ0gHGJCNx/DH6uPup81v6l9jH1DIz8KPiMuPXfA4Ri4hGel7bwqkvHQW1Ln0vJqfZOQdmbQ==",
+  "files": {
+    "msal-browser.min.js": "98adb0a95f1cc2bc745b958db9aa2f2eb1207fda2238b5d47725a69451ea914d",
+    "msal-redirect-bridge.min.js": "9e25c1b65f04b1489acc247fba17e76b4f976dc05a838cff358cb2bea0470032",
+    "LICENSE": "c544adf8f0d43453d9fdf6c11da19605d12d89806a7870653169b8cc97f5bb53"
+  }
+}
