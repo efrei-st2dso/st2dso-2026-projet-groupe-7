@@ -209,7 +209,8 @@ def test_observation_clean_and_never_exports_values():
 
 
 @pytest.mark.parametrize(
-    "mutation", ["tag", "public", "http", "key", "image", "secret", "purge", "role", "delete"]
+    "mutation",
+    ["tag", "public", "http", "key", "image", "secret", "purge", "role", "delete", "replicas"],
 )
 def test_live_security_or_tag_changes_detected(mutation):
     state, live = fixture()
@@ -223,6 +224,8 @@ def test_live_security_or_tag_changes_detected(mutation):
         live[STORAGE]["properties"][
             "supportsHttpsTrafficOnly" if mutation == "http" else "allowSharedKeyAccess"
         ] = mutation == "key"
+    elif mutation == "replicas":
+        live[APP]["properties"]["template"]["scale"]["minReplicas"] = 1
     elif mutation == "image":
         live[APP]["properties"]["template"]["containers"][0]["image"] = "evil:latest"
     elif mutation == "secret":
@@ -252,6 +255,12 @@ def test_read_failure_and_missing_state_fail_closed():
     assert status == 1 and len(report["read_errors"]) == 8
     assert observe({})[1] == 1
     assert observe({}, allow_empty=True)[1] == 0
+
+
+def test_azure_null_minimum_means_default_zero():
+    state, live = fixture()
+    live[APP]["properties"]["template"]["scale"]["minReplicas"] = None
+    assert observe(state, fetch=lambda key, _: live[key])[1] == 0
 
 
 def test_arm_reader_rejects_another_group_before_network(monkeypatch):
