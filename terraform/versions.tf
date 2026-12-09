@@ -14,7 +14,13 @@ terraform {
 }
 
 provider "azurerm" {
-  features {}
+  features {
+    storage {
+      # Portelune manages Blob through ARM; it does not use Queue or static websites.
+      # Avoid data-plane probes that require permissions absent from the PLAN identity.
+      data_plane_available = false
+    }
+  }
   resource_provider_registrations = "none"
   storage_use_azuread             = true
 }

@@ -53,20 +53,20 @@ jobs:
           image="$(terraform -chdir=terraform output -raw image)"
           echo "image=$image" >>"$GITHUB_OUTPUT"
           echo "TF_VAR_image=$image" >>"$GITHUB_ENV"
-      - name: Detect out-of-band changes (no apply)
+      - name: Compare live ARM settings to deployed state (no apply or secret-value request)
         run: |
           set -euo pipefail
           mkdir -p evidence
+          terraform -chdir=terraform show -json >/tmp/deployed-state.json
           set +e
-          terraform -chdir=terraform plan -refresh-only -detailed-exitcode -input=false -out=/tmp/drift.tfplan >/tmp/drift-log.txt 2>&1
+          python -m scripts.observe_arm /tmp/deployed-state.json >evidence/drift.json
           status=$?
           set -e
           if [ "$status" = 1 ]; then
+            cat evidence/drift.json
             echo 'Drift check failed; inspect permissions/provider errors on the runner.' >&2
             exit 1
           fi
-          terraform -chdir=terraform show -json /tmp/drift.tfplan >/tmp/drift.json
-          python scripts/drift_summary.py /tmp/drift.json >evidence/drift.json
           if [ "$status" = 2 ]; then
             echo 'Infrastructure drift detected. Notify on-call; do not reconcile manually.' >&2
             exit 1
