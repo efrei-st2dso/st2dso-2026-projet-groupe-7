@@ -2,7 +2,7 @@
 
 E6 retirée du sujet le 09/12/2026. Le déploiement ne dépend plus d’une adresse d’alerte ni de ressources Azure de notification.
 
-État au 9 décembre 2026 : **non déployé**. Ces étapes préparent un déploiement par pipeline ; elles ne constituent pas une preuve d'exécution. Ne jamais copier de token Azure, secret ou tfstate dans le dépôt ou une discussion.
+État au 9 décembre 2026 : **premier déploiement Azure vérifié** dans le run [48380396947](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48380396947), approuvé par ayms94. Le parcours OAuth et API HTTPS a également réussi avec un PDF fictif. Les étapes ci-dessous décrivent la procédure ; les contrôles d’exploitation et la démonstration E5 restent à finaliser. Ne jamais copier de token Azure, secret ou tfstate dans le dépôt ou une discussion.
 
 ## 1. GitHub et séparation des personnes
 
@@ -66,3 +66,11 @@ Estimation de planification, non mesurée : PR 3–8 minutes ; main avec image/p
 Le run `48364350152` a été approuvé et exécuté : Azure/login DEPLOY réussit, le groupe du projet et l’environnement partagé sont lisibles, puis Microsoft Graph refuse la lecture des applications (HTTP 403). La preuve est conservée dans `entra-audit.json`. L’option Entra pour les comptes agents est retirée du code, sans modifier la fédération Azure du pipeline. Aucune inscription Entra fictive et aucune réutilisation de l’identité de déploiement comme compte agent.
 
 L’attribution Blob cible l’identité managée nouvellement créée. Le fournisseur reçoit `skip_service_principal_aad_check=true`, option officielle pour éviter une vérification d’annuaire lors de sa propagation et déclarer le type ServicePrincipal. Les droits Azure et les conditions RBAC du formateur continuent de s’appliquer ; aucune permission Graph n’est accordée. [Documentation HashiCorp](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment).
+
+## Observation du stockage après le premier déploiement
+
+Le premier contrôle d’exploitation `48382857773` a rescanné avec succès le digest déployé, mais le rafraîchissement Terraform a échoué avant de produire un rapport de dérive. Ce résultat n’est pas présenté comme une dérive détectée.
+
+Le fournisseur AzureRM 4.81.0 interroge par défaut les services Queue et site statique par le plan de données, même quand Portelune ne les configure pas. L’identité PLAN a les droits de lecture ARM fournis par le cours ; on ne lui ajoute pas de droits de données. Le paramètre officiel `features.storage.data_plane_available=false` limite ces sondes héritées. Blob, ses propriétés et ses conteneurs restent gérés et observés par les API ARM ; aucun `-refresh=false`, aucune clé et aucun changement de rôle. Les services Queue et site statique ne font pas partie du service évalué. Le prochain plan réel et le prochain contrôle d’exploitation doivent valider la correction.
+
+Références : [paramètre du fournisseur](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.81.0/internal/provider/features.go), [lectures ARM et sondes de données](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.81.0/internal/services/storage/storage_account_resource.go). En cas d’erreur, les workflows publient seulement des catégories connues ; ni sortie brute du fournisseur, ni jeton, ni tfstate.

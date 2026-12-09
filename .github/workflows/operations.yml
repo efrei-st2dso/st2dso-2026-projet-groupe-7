@@ -62,6 +62,8 @@ jobs:
           status=$?
           set -e
           if [ "$status" = 1 ]; then
+            python scripts/terraform_error.py /tmp/drift-log.txt >evidence/drift-error.json
+            cat evidence/drift-error.json
             echo 'Drift check failed; inspect permissions/provider errors on the runner.' >&2
             exit 1
           fi
