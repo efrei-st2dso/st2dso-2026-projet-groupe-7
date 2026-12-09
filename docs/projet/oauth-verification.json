@@ -1,0 +1,54 @@
+{
+  "recorded_at_utc": "2026-12-09T18:42:52.069350+00:00",
+  "scope": "Real GitHub OAuth provider plus local Flask API test client and temporary SQLite; NOT Azure integration",
+  "github_application": "Portelune - Groupe 7",
+  "real_github_authorization": true,
+  "approved_employee_identity": true,
+  "tokens_exported": false,
+  "synthetic_document": true,
+  "download_integrity_verified": true,
+  "events": [
+    {
+      "check": "Create own case with real OAuth session",
+      "expected_status": 201,
+      "actual_status": 201
+    },
+    {
+      "check": "Candidate upload of synthetic PDF",
+      "expected_status": 201,
+      "actual_status": 201
+    },
+    {
+      "check": "Authenticated document download",
+      "expected_status": 200,
+      "actual_status": 200
+    },
+    {
+      "check": "Anonymous download denied",
+      "expected_status": 401,
+      "actual_status": 401
+    },
+    {
+      "check": "Decision",
+      "expected_status": 200,
+      "actual_status": 200
+    },
+    {
+      "check": "Deposit closed after decision",
+      "expected_status": 410,
+      "actual_status": 410
+    },
+    {
+      "check": "Logout",
+      "expected_status": 204,
+      "actual_status": 204
+    },
+    {
+      "check": "Revoked session denied",
+      "expected_status": 401,
+      "actual_status": 401
+    }
+  ],
+  "local_temporary_data_removed_on_exit": true,
+  "azure_deployment_proven": false
+}
