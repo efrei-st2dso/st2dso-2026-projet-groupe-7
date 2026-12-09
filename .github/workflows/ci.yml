@@ -48,7 +48,7 @@ jobs:
           terraform -chdir=terraform validate
           terraform -chdir=terraform test
       - name: Source and infrastructure security
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
           version: v0.76.1
           scan-type: fs
@@ -85,7 +85,7 @@ jobs:
           docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m -i "portelune-pr:$GITHUB_SHA" python - < tests/container_smoke.py
           mkdir -p evidence
       - name: Scan the actual built container
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
           version: v0.76.1
           image-ref: portelune-pr:${{ github.sha }}
@@ -96,7 +96,7 @@ jobs:
           format: json
           output: evidence/container-scan.json
       - name: Record the dependency inventory
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
           version: v0.76.1
           image-ref: portelune-pr:${{ github.sha }}
@@ -220,7 +220,7 @@ jobs:
             BUILD_RUN_URL=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       - run: mkdir -p evidence
       - name: Scan the built image
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
           version: v0.76.1
           image-ref: ghcr.io/${{ github.repository }}:${{ github.sha }}
@@ -231,7 +231,7 @@ jobs:
           format: json
           output: evidence/image-scan.json
       - name: SBOM of the exact image
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
           version: v0.76.1
           image-ref: ghcr.io/${{ github.repository }}:${{ github.sha }}
