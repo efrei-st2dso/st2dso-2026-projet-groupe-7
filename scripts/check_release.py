@@ -16,7 +16,6 @@ REQUIRED = [
     "TF_VAR_entra_tenant_id",
     "TF_VAR_entra_audience",
     "TF_VAR_agent_object_ids",
-    "TF_VAR_alert_email",
     "ESN_LOGIN",
     "RELEASE_APPROVERS",
     "PROTECTIONS_VERIFIED",

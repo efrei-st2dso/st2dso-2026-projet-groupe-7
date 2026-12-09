@@ -4,10 +4,13 @@
 - Livrables : `docs/projet/` (`menaces.md`, `chaine.md`, `decisions.md`).
 - Support de présentation et vidéo de secours de la démo dans `docs/projet/` avant 9 h 10 le 10/12.
 
-## État du travail au 8 décembre 2026
+## État du travail au 9 décembre 2026
 
-Application, tests, Terraform et workflows sont implémentés. **Aucun déploiement Azure ni run GitHub n'est revendiqué.**
-Rôles du scénario attribués sur instruction d’Ilyès : Dooblax = ESN ; Maxiiime78, ayms94 et cher0ku93 = salariés approbateurs. Ilyès (cher0ku93) est responsable des alertes ; l’adresse d’alerte est fournie par la variable GitHub privée `ALERT_EMAIL` (réception à tester après déploiement). Les protections GitHub et l’identité Entra des agents restent à configurer/vérifier.
+Application, tests, Terraform et workflows sont implémentés. Des runs GitHub réels sont enregistrés dans le registre des preuves. **Aucun déploiement Azure de l’application n’est revendiqué.**
+Rôles du scénario : Dooblax = ESN ; Maxiiime78, ayms94 et cher0ku93 = salariés approbateurs. Les protections GitHub sont appliquées ; l’authentification des agents reste à finaliser.
+
+**Périmètre révisé : E1 à E5. E6 a été retirée par le formateur, conformément à la confirmation du groupe le 09/12/2026.** Les règles de détection d’attaques et de notification Azure ne sont plus un livrable ni un prérequis. Les contrôles d’accès, la rétention, les rescans de vulnérabilités (E4) et la détection de dérive (E5) restent actifs.
+
 Les outils locaux sont présents ; Azure CLI n'a pas de session connectée. L'accès Azure prévu passe exclusivement par OIDC dans la CI, conformément à `AZURE.md`.
 
 ## Application et tests sans Docker Desktop

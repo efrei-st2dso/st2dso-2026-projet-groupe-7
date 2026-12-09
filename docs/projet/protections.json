@@ -31,7 +31,14 @@
     ]
   },
   "course_repository_team_permissions_unchanged": true,
-  "alert_address_storage": "GitHub Actions secret ALERT_EMAIL; value omitted",
   "deployment_performed": false,
-  "pull_request": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/pull/1"
+  "pull_request": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/pull/1",
+  "requirements_in_scope": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "requirement_E6_withdrawn_on": "2026-12-09"
 }

@@ -33,7 +33,6 @@ jobs:
       TF_VAR_entra_tenant_id: ${{ vars.AZURE_TENANT_ID }}
       TF_VAR_entra_audience: ${{ vars.ENTRA_AUDIENCE }}
       TF_VAR_agent_object_ids: ${{ vars.AGENT_OBJECT_IDS }}
-      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

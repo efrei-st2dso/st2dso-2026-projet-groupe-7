@@ -20,7 +20,6 @@ Les preuves locales sont ignorées par Git car les rapports peuvent contenir des
 | E4 <72 h | Publication advisory UTC → livraison corrigée UTC, astreinte week-end, scan de l'image déployée | Organisation et notification à confirmer |
 | E5 prévention | Run rouge sur mutation dangereuse puis correctif vert ; plan appliqué conforme | Tests locaux disponibles, run CI absent |
 | E5 dérive | Modification de test autorisée puis détection refresh-only, sans correction à la main | À préparer avec le formateur, aucune dérive réelle revendiquée |
-| E6 attaque / personne prévenue | Requêtes de test, règle activée, email effectivement reçu et horodaté | Ilyès (cher0ku93) : `ALERT_EMAIL` renseigné le 09/12/2026 ; réception non vérifiée |
 | Service / rétention | Deux agents réels de test, candidat anonyme, Blob privé, exécution du job de purge | Tests locaux ; intégration Azure non exécutée |
 | Budget | Minutes cumulées des runs et coût Azure observé | Budget et consommation non disponibles |
 
@@ -37,4 +36,9 @@ Référencer un commit ou un run réel, sa date et ce qu'il démontre. Conserver
 - [Image Debian construite mais scan bloquant](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48268549743) : vulnérabilités HIGH de paquets système, dont plusieurs sans correctif. Base minimale Alpine en cours de validation, aucune nouvelle exception de CVE ajoutée.
 - [Protections relues](protections.json) : Dooblax write, salariés approbateurs, main avec revue et contrôles obligatoires, production réservée à main sans auto-approbation ni bypass. Les droits du dépôt de cours sont inchangés.
 
-L’adresse de notification est stockée comme secret GitHub `ALERT_EMAIL` pour masquer les journaux. Elle n’est pas un mot de passe ni un jeton d’accès. Sa valeur n’est pas incluse dans les fichiers publics ; aucun email n’a été envoyé et aucune réception n’est revendiquée.
+
+## Retrait d’E6 confirmé le 09/12/2026
+
+Le groupe confirme que le formateur a retiré E6. Le périmètre évalué est E1–E5. Les règles de métriques Azure et le groupe d’action ont été retirés de Terraform ; les workflows et la barrière de livraison ne demandent plus de destinataire de notification. Aucun résultat de détection d’attaque ni de réception d’email n’est attendu. Les résultats des runs antérieurs restent des traces datées de la version qui les a exécutés.
+
+Les contrôles d’accès, la purge, les scans de dépendances E4 et la détection de dérive E5 sont conservés.

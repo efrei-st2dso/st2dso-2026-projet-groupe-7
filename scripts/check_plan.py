@@ -13,9 +13,6 @@ EXPECTED = {
     "azurerm_role_assignment.blob",
     "azurerm_container_app.vault",
     "azurerm_container_app_job.purge",
-    "azurerm_monitor_action_group.security",
-    "azurerm_monitor_metric_alert.attack",
-    "azurerm_monitor_metric_alert.errors",
 }
 IMAGE = re.compile(r"ghcr\.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:[0-9a-f]{64}")
 
@@ -84,8 +81,6 @@ def evaluate(plan):
             and after.get("role_definition_name") != "Storage Blob Data Contributor"
         ):
             errors.append(f"{address}: excessive runtime role")
-        if kind == "azurerm_monitor_metric_alert" and after.get("enabled") is not True:
-            errors.append(f"{address}: alert disabled or unknown")
     return errors
 
 

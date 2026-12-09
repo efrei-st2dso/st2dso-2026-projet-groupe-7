@@ -1,10 +1,12 @@
 # Chaîne DevSecOps
 
+Périmètre révisé le 09/12/2026 : E1–E5. E6 est retirée ; aucune règle Azure Monitor ni notification d’attaque n’est requise.
+
 ## Architecture de l'infrastructure en production
 
 ![Architecture cible, non encore déployée](architecture.svg)
 
-HTTPS vers Container Apps dans l'environnement partagé. Agent : jeton Entra vérifié par l'API ; candidat : lien limité au dépôt. L'API et le job de purge accèdent au stockage Blob privé par identité managée. Azure Monitor surveille les refus et les erreurs et appelle un groupe d'action email. Les identités GitHub plan et déploiement sont distinctes, selon `AZURE.md`. GHCR contient le code et ses dépendances, jamais les documents.
+HTTPS vers Container Apps dans l'environnement partagé. Agent : jeton Entra vérifié par l'API ; candidat : lien limité au dépôt. L'API et le job de purge accèdent au stockage Blob privé par identité managée. Les journaux applicatifs utiles au diagnostic n’incluent ni jeton ni document. Les identités GitHub plan et déploiement sont distinctes, selon `AZURE.md`. GHCR contient le code et ses dépendances, jamais les documents.
 
 ## Chaîne, du commit à l'exploitation
 
@@ -19,7 +21,7 @@ flowchart LR
   G --> H[Approbation production salarié distinct]
   H --> I[OIDC deploy + plan contrôlé + apply]
   I --> J[Comparaison image / version déployée]
-  J --> K[Rescans + dérive + métriques / alertes]
+  J --> K[Rescans E4 + dérive E5]
   K --> A
 ```
 
@@ -34,7 +36,7 @@ Les règles de protection GitHub sont des contrôles externes : les fichiers YAM
 | pip-audit sur 24 dépendances verrouillées | PR / commit | Vulnérabilités publiées des dépendances Python | Bloquant, toute vulnérabilité connue | Petit périmètre ; corriger ou examiner avant livraison, sans suppression globale du contrôle |
 | Trivy secrets et configurations HIGH/CRITICAL | PR / commit | Secrets dans l'arbre courant, défauts IaC | Bloquant sauf exception ciblée et datée | Empêcher les fuites et erreurs évidentes ; historique Git à auditer séparément si un secret y a figuré |
 | Terraform fmt/validate et tests simulés négatifs | PR / commit | Syntaxe, image modifiable, mauvais groupe Azure | Bloquant | Retour rapide avant toute connexion Azure |
-| Plan OIDC lecture puis politique sur le plan | PR / main configuré | Blob public, HTTP, clé partagée, rôle excessif, alertes désactivées, ressource hors inventaire, destruction | Bloquant | Le même contrôle est réexécuté sur le plan binaire réellement appliqué ; les remplacements demandent une migration revue |
+| Plan OIDC lecture puis politique sur le plan | PR / main configuré | Blob public, HTTP, clé partagée, rôle excessif, ressource hors inventaire, destruction | Bloquant | Le même contrôle est réexécuté sur le plan binaire réellement appliqué ; les remplacements demandent une migration revue |
 | Revue PR + approbation production indépendante | Fusion / déploiement | Livraison par une personne seule ou par l'ESN | Bloquant, à configurer | E1 ; aucune auto-approbation, pas de bypass, production limitée à main |
 | Trivy image HIGH/CRITICAL, y compris sans correctif | Après build, avant publication | Vulnérabilités Python et OS de l'image exacte | Bloquant | Les documents seraient sensibles en usage réel ; si pas de correctif, isoler le service plutôt qu'ignorer une critique |
 | SBOM CycloneDX + attestation GitHub + image par digest | Publication / déploiement | Image substituée ou provenance non traçable | Bloquant | Relier code, dépendances, workflow, image et version exposée ; pas de reconstruction après scan |
@@ -42,7 +44,6 @@ Les règles de protection GitHub sont des contrôles externes : les fichiers YAM
 | Version HTTP et image de la révision Azure comparées au SHA/digest attendus | Après apply | Mauvaise version réellement déployée | Bloquant | Un apply vert ne prouve pas à lui seul la version servie |
 | Dérive Terraform refresh-only | Toutes les 6 h | Modification Azure hors IaC | Alerte par échec du workflow | Pas de remise en conformité automatique susceptible d'écraser une intervention utile |
 | Rescan du digest en production | Toutes les 6 h | Nouvelle CVE après publication | Alerte par échec du workflow | La revue humaine et l'astreinte assurent le délai de correction ; GitHub peut retarder un cron |
-| Azure Monitor : 401/403/404 répétés et 5xx | Chaque minute, fenêtre 5 min | Exploration/brute force et erreurs serveur | Alerte email | Petit coût, sans modifier les logs de l'environnement partagé ; n'identifie pas toutes les attaques |
 | Purge horaire | Exploitation | Données à supprimer après décision ou dossier abandonné | Périodique | Refus de lecture à J+30, suppression physique au prochain passage sain |
 
 ### Résultats

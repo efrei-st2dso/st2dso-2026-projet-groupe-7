@@ -44,8 +44,6 @@ def safe_plan():
                 after["ingress"] = [{"allow_insecure_connections": False}]
         if kind == "azurerm_role_assignment":
             after["role_definition_name"] = "Storage Blob Data Contributor"
-        if kind == "azurerm_monitor_metric_alert":
-            after["enabled"] = True
         resources.append(
             {"address": address, "type": kind, "change": {"after": after, "actions": ["create"]}}
         )
@@ -63,7 +61,6 @@ def test_safe_plan_accepted():
         ("azurerm_storage_account.vault", "min_tls_version", "TLS1_0"),
         ("azurerm_storage_container.documents", "container_access_type", "blob"),
         ("azurerm_role_assignment.blob", "role_definition_name", "Owner"),
-        ("azurerm_monitor_metric_alert.attack", "enabled", False),
         ("azurerm_container_app.vault", "ingress", [{"allow_insecure_connections": True}]),
         ("azurerm_container_app.vault", "template", [{"container": [{"image": "evil:latest"}]}]),
     ],
@@ -75,7 +72,7 @@ def test_unsafe_mutations_blocked(address, key, value):
     assert evaluate(plan)
 
 
-def test_missing_alert_resource_and_deletion_blocked():
+def test_missing_resource_and_deletion_blocked():
     plan = safe_plan()
     removed = copy.deepcopy(plan)
     removed["resource_changes"].pop()

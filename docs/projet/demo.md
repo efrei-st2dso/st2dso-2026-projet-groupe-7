@@ -1,5 +1,7 @@
 # Préparer la soutenance du 10 décembre 2026
 
+Périmètre évalué : E1–E5 ; E6 retirée selon la confirmation du groupe le 09/12/2026.
+
 Échéance : support et vidéo de secours dans `docs/projet/` avant **9 h 10, heure de Paris**. La démo doit utiliser des runs préparés. Aucun vrai document personnel.
 
 ## Démo de trois minutes à enregistrer
@@ -19,7 +21,7 @@ Avant déploiement, la démo locale peut être préparée avec `scripts/demo.py`
 1. Incident client, actifs et menace IDOR (45 s).
 2. Architecture et identités, OIDC et aucun secret permanent (60 s).
 3. Du commit au digest réellement servi, emplacement des contrôles (90 s).
-4. Dérive, attaque, délai de 72 h et coût des scans (60 s).
+4. Dérive E5, délai de 72 h E4 et coût des scans (60 s).
 5. Limites observées et état exact des preuves (45 s).
 
 Chaque membre doit expliquer les cinq décisions et les variantes : budget réduit, indisponibilité d'un approbateur le week-end, CVE sans correctif, registre compromis, fuite d'un lien de dépôt, besoin d'un réseau privé. Répartition des parties à décider par le groupe.
@@ -29,6 +31,6 @@ Chaque membre doit expliquer les cinq décisions et les variantes : budget rédu
 - Support final de présentation, cohérent avec l'état réellement atteint.
 - Vidéo de secours de la démonstration, sans jeton ni donnée réelle.
 - Liens de PR/commits/runs et rapports choisis dans `preuves.md`.
-- Captures des protections GitHub, preuve de réception d'alerte et rapprochement image/code.
+- Captures des protections GitHub et rapprochement image/code.
 
-Ces fichiers n'ont pas été fabriqués ici : filmer un déploiement ou une alerte inexistants produirait une fausse preuve. Le présent document est le scénario de préparation, pas le support final ni une vidéo.
+Ces fichiers n'ont pas été fabriqués ici : filmer un déploiement inexistant produirait une fausse preuve. Le présent document est le scénario de préparation, pas le support final ni une vidéo.

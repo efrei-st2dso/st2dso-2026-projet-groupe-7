@@ -4,7 +4,7 @@
 
 ### Contexte
 
-Trois salariés et un intervenant ESN doivent contribuer sans qu’une personne seule puisse livrer. Une critique publiée doit être corrigée en production en moins de 72 h, y compris le week-end. Pour le scénario, Ilyès a autorisé cette attribution le 08/12/2026 : Dooblax joue l’ESN ; Maxiiime78, ayms94 et cher0ku93 jouent les salariés approbateurs. Ilyès (cher0ku93) est responsable des alertes ; son adresse d’alerte est fournie par la variable GitHub privée `ALERT_EMAIL`, fournie le 09/12/2026.
+Trois salariés et un intervenant ESN doivent contribuer sans qu’une personne seule puisse livrer. Une critique publiée doit être corrigée en production en moins de 72 h, y compris le week-end. Pour le scénario, Ilyès a autorisé cette attribution le 08/12/2026 : Dooblax joue l’ESN ; Maxiiime78, ayms94 et cher0ku93 jouent les salariés approbateurs.
 
 ### Options étudiées
 
@@ -108,24 +108,24 @@ Un lien volé permet du dépôt parasite jusqu’à expiration/décision, sans l
 
 ### Contexte
 
-L’infrastructure commune ne doit pas être modifiée par le groupe. Il faut empêcher les configurations dangereuses, détecter les modifications manuelles et notifier une personne d’une attaque sans grever le budget.
+L’infrastructure commune ne doit pas être modifiée par le groupe. E5 impose de bloquer les configurations dangereuses et de repérer une modification manuelle, dans un budget partagé. Le formateur a retiré E6, selon la confirmation du groupe le 09/12/2026 : la détection d’attaques et leur notification ne sont plus demandées.
 
 ### Options étudiées
 
-Contrôles manuels et console ; scan IaC seul ; contrôles du plan réellement appliqué et détection de dérive périodique. WAF/Defender payants, requêtes sur logs de l’environnement partagé, métriques Azure ciblées sur l’application.
+Contrôles manuels et portail ; scan statique IaC seul ; contrôle du plan réellement appliqué avec détection de dérive périodique. Maintien de composants de notification optionnels ou réduction de l’infrastructure au périmètre évalué.
 
 ### Choix
 
-Terraform réutilise le groupe attribué et l’environnement partagé ; Standard LRS, 0 à 2 réplicas, pas de VM/Premium. Politique bloquante sur le plan exact appliqué : inventaire, groupe, blobs privés, TLS, absence de clés, rôle runtime, image par digest, alertes. Refresh-only toutes les 6 h, échec si dérive ou erreur, jamais apply automatique. Azure Monitor sur les métriques Requests de la seule application : 10 réponses d’un même code 401/403/404 en 5 min, ou 5 réponses 5xx ; email par Action Group, vérification chaque minute. Journaux applicatifs sans corps, jetons, noms de fichiers ni identité de candidat.
+Terraform réutilise le groupe attribué et l’environnement partagé ; Standard LRS, 0 à 2 réplicas, pas de VM/Premium. La politique bloque un inventaire inattendu, un mauvais groupe, un blob public, HTTP, une clé partagée, un rôle excessif, une image modifiable ou une destruction. Refresh-only toutes les 6 h, échec si dérive ou erreur, jamais apply automatique. Les groupes d’action et règles de métriques Azure ont été retirés du code ; aucune adresse de notification n’est nécessaire au déploiement. Les contrôles E4 sur les dépendances et les échecs de workflows E5 sont conservés.
 
 ### Options écartées et pourquoi
 
-Contrôle manuel seul : non reproductible et tardif. Scan statique seul : ne voit pas tout ce qui sera réellement appliqué. Réconciliation automatique : peut écraser une intervention utile. Changer les logs ou le réseau de l’environnement partagé : hors périmètre. WAF/Defender payants : budget commun et autorisation non disponibles.
+Contrôle manuel seul : tardif et non reproductible. Scan statique seul : ne voit pas tout ce qui sera réellement appliqué. Réconciliation automatique : peut écraser une intervention utile. Modifier le réseau de l’environnement partagé : hors périmètre. Conserver des règles d’alerte inutilisées : configuration et coût supplémentaires sans exigence correspondante.
 
 ### Risque accepté
 
-Métriques : faux positifs et attaques lentes/non génératrices d’erreurs non détectées. Pas de rate limiting distribué/WAF. Dérive et purge en panne peuvent être détectées avec retard ; l’astreinte doit surveiller les échecs. Ilyès (cher0ku93) est désigné pour les alertes ; son adresse est configurée via la variable GitHub privée `ALERT_EMAIL`, mais la réception reste à vérifier : E6 reste non démontrée. Budgets Azure et minutes CI estimés, pas mesurés. Exception réseau AZU-0012 proposée et datée, pas de désactivation globale des scans.
+Le délai de détection de dérive peut atteindre 6 h, plus un éventuel retard du cron. Les administrateurs doivent surveiller les échecs des workflows. Le budget réel reste à mesurer. L’exception réseau AZU-0012 est proposée et datée, pour les seuls documents fictifs. L’authentification, les limites de dépôt et l’isolation des dossiers restent nécessaires au service, indépendamment du retrait d’E6.
 
 ### Trace (commit ou run)
 
-[Politique](../../scripts/check_plan.py), [tests des mutations dangereuses](../../tests/test_policy.py), [Terraform alertes](../../terraform/main.tf), [opérations](../../.github/workflows/operations.yml), [runbook](exploitation.md). Vérifications locales disponibles ; aucune alerte reçue ni dérive réelle revendiquée.
+[Politique](../../scripts/check_plan.py), [tests des mutations dangereuses](../../tests/test_policy.py), [Terraform](../../terraform/main.tf), [opérations](../../.github/workflows/operations.yml), [registre des preuves](preuves.md). Le retrait d’E6 découle de la confirmation utilisateur du 09/12/2026 ; aucun résultat de détection d’attaque ni de notification n’est revendiqué.

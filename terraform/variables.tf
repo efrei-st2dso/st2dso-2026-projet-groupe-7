@@ -48,10 +48,3 @@ variable "agent_object_ids" {
     error_message = "Fournir au moins un identifiant objet d'agent autorisé."
   }
 }
-variable "alert_email" {
-  type = string
-  validation {
-    condition     = can(regex("^[^@ ]+@[^@ ]+\\.[^@ ]+$", var.alert_email)) && !endswith(var.alert_email, ".example")
-    error_message = "Une adresse de réception réelle et validée est obligatoire."
-  }
-}

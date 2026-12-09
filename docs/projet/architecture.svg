@@ -4,7 +4,7 @@
 <style>text{font-family:Arial,sans-serif;fill:#173c36}.title{font-size:36px;font-weight:700}.sub{font-size:17px;fill:#526c64}.head{font-size:20px;font-weight:700}.body{font-size:16px}.label{font-size:14px;fill:#38665a}.box{fill:#fff;stroke:#9bb6a8;stroke-width:1.5}.line{fill:none;stroke:#245f53;stroke-width:2;marker-end:url(#arrow)}</style></defs>
 <rect width="1200" height="1040" fill="#f2f5ef"/>
 <text class="title" x="60" y="65">Portelune / architecture cible</text>
-<text class="sub" x="60" y="100">Non déployée · documents fictifs uniquement · groupe 7 · 8 décembre 2026</text>
+<text class="sub" x="60" y="100">Non déployée · documents fictifs uniquement · groupe 7 · 9 décembre 2026</text>
 <rect x="390" y="300" width="790" height="420" rx="20" fill="#e4eee6" stroke="#9bb6a8" stroke-dasharray="6 5"/>
 <text class="label" x="410" y="704">Azure : ressources du groupe 7 / environnement Container Apps partagé</text>
 <rect class="box" x="60" y="160" width="260" height="100" rx="12"/>
@@ -24,12 +24,9 @@
 <rect class="box" x="880" y="370" width="260" height="130" rx="12"/>
 <text class="head" x="900" y="405">Azure Blob privé</text><text class="body" x="900" y="435">Documents + métadonnées</text><text class="body" x="900" y="462">Clés partagées désactivées</text><text class="body" x="900" y="485">Endpoint public authentifié *</text>
 <path class="line" d="M730 435H880"/><text class="label" x="745" y="410">Identité managée</text><text class="label" x="748" y="460">Rôle Blob limité</text>
-<rect class="box" x="880" y="570" width="260" height="110" rx="12"/>
-<text class="head" x="900" y="605">Job de purge horaire</text><text class="body" x="900" y="635">Suppression à J+30 / décision</text><text class="body" x="900" y="660">Même image et identité</text>
-<path class="line" d="M1010 570V500"/><text class="label" x="1022" y="542">Suppression</text>
 <rect class="box" x="470" y="570" width="260" height="110" rx="12"/>
-<text class="head" x="490" y="605">Azure Monitor</text><text class="body" x="490" y="635">Refus répétés / erreurs 5xx</text><text class="body" x="490" y="660">Action Group → email **</text>
-<path class="line" d="M600 500V570"/><text class="label" x="612" y="542">Métriques Requests</text>
+<text class="head" x="490" y="605">Job de purge horaire</text><text class="body" x="490" y="635">Suppression à J+30 / décision</text><text class="body" x="490" y="660">Même image et identité</text>
+<path class="line" d="M730 625H1010V500"/><text class="label" x="1022" y="542">Suppression</text>
 <text class="head" x="60" y="765">Livraison et exploitation / GitHub Actions</text>
 <rect class="box" x="60" y="795" width="260" height="120" rx="12"/>
 <text class="head" x="80" y="830">PR + revue</text><text class="body" x="80" y="860">Salariés et ESN contribuent</text><text class="body" x="80" y="887">main protégée / pas de bypass</text>
@@ -40,5 +37,5 @@
 <path class="line" d="M320 855H470"/><path class="line" d="M730 855H880"/>
 <text class="label" x="60" y="950">Rescan du digest déployé + détection de dérive : toutes les 6 heures, sans apply automatique.</text>
 <text class="sub" x="60" y="983">* Exception réseau proposée, ciblée et expirante au 11/12 ; aucun document réel autorisé.</text>
-<text class="sub" x="60" y="1010">** Alertes : ${ALERT_EMAIL} ; réception, protections et droits Azure restent à vérifier.</text>
+<text class="sub" x="60" y="1010">Périmètre révisé : E1–E5 ; E6 retirée du sujet le 09/12/2026.</text>
 </svg>

@@ -14,7 +14,6 @@ variables {
   entra_tenant_id              = "11111111-1111-4111-8111-111111111111"
   entra_audience               = "api://portelune-synthetic-test"
   agent_object_ids             = ["22222222-2222-4222-8222-222222222222"]
-  alert_email                  = "synthetic-test@invalid.test"
 }
 run "safe_architecture" {
   command = plan
