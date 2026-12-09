@@ -37,8 +37,8 @@ variable "entra_tenant_id" {
 variable "entra_audience" {
   type = string
   validation {
-    condition     = length(var.entra_audience) > 10
-    error_message = "Audience de l'API Entra enregistrée obligatoire."
+    condition     = can(regex("^[a-fA-F0-9-]{36}$", var.entra_audience))
+    error_message = "Client ID UUID de l’API Entra v2 enregistrée obligatoire."
   }
 }
 variable "agent_object_ids" {

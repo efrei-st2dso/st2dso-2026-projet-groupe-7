@@ -14,11 +14,11 @@ Les preuves locales sont ignorées par Git car les rapports peuvent contenir des
 
 | Exigence / contrôle | Preuve attendue | État |
 |---|---|---|
-| E1 séparation | Protection main, règles production, rôles salariés/ESN, refus d'auto-approbation et double intervention | Rôles attribués : Dooblax ESN ; Maxiiime78, ayms94, cher0ku93 salariés ; règles non vérifiées |
-| E2 OIDC | Run lecture réussi puis déploiement avec identités distinctes ; rôle runtime limité | Workflow fourni ; droits effectifs non testés |
-| E3 provenance | SHA commit, URL run, digest, SBOM image, attestation, version servie et digest de la révision | Aucun artefact d'image créé |
+| E1 séparation | Protection main, règles production, rôles salariés/ESN, refus d'auto-approbation et double intervention | Rôles attribués : Dooblax ESN ; Maxiiime78, ayms94, cher0ku93 salariés ; règles appliquées et relues ; PR n°1 approuvée par Maxiiime78 et fusionnée |
+| E2 OIDC | Run lecture réussi puis déploiement avec identités distinctes ; rôle runtime limité | Connexion de lecture OIDC prouvée ; identité de déploiement à tester |
+| E3 provenance | SHA commit, URL run, digest, SBOM image, attestation, version servie et digest de la révision | Image de main publiée et pull anonyme vérifié ; attestation initiale en échec, aucune révision Azure |
 | E4 <72 h | Publication advisory UTC → livraison corrigée UTC, astreinte week-end, scan de l'image déployée | Organisation et notification à confirmer |
-| E5 prévention | Run rouge sur mutation dangereuse puis correctif vert ; plan appliqué conforme | Tests locaux disponibles, run CI absent |
+| E5 prévention | Run rouge sur mutation dangereuse puis correctif vert ; plan appliqué conforme | Tests de mutations dangereuses réussis en local et dans la CI ; plan Azure réel non exécuté |
 | E5 dérive | Modification de test autorisée puis détection refresh-only, sans correction à la main | À préparer avec le formateur, aucune dérive réelle revendiquée |
 | Service / rétention | Deux agents réels de test, candidat anonyme, Blob privé, exécution du job de purge | Tests locaux ; intégration Azure non exécutée |
 | Budget | Minutes cumulées des runs et coût Azure observé | Budget et consommation non disponibles |
@@ -29,11 +29,11 @@ Référencer un commit ou un run réel, sa date et ce qu'il démontre. Conserver
 
 ## Exécutions distantes observées le 9 décembre
 
-- [PR de livraison n°1](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/pull/1) : revue indépendante encore nécessaire.
+- [PR de livraison n°1](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/pull/1) : approuvée par Maxiiime78 et fusionnée à `3924e6df7a3655582582aa23e7d1c2932bd067ac`.
 - [Premier run rouge](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48267146938) : variables Entra vides transmises à tort aux tests Terraform mockés. Corrigé en limitant les variables aux jobs Azure.
 - [Contrôles qualité verts après correction](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48267756815) : tests Python, audit des dépendances, Terraform et scan source.
 - [Audit OIDC Azure réussi](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48268549588) : groupe du projet en francecentral et environnement partagé lus ; aucune ressource applicative présente. Lecture de l’annuaire Entra refusée à l’identité de plan ; aucune inscription API ni identité d’agent inventée.
-- [Image Debian construite mais scan bloquant](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48268549743) : vulnérabilités HIGH de paquets système, dont plusieurs sans correctif. Base minimale Alpine en cours de validation, aucune nouvelle exception de CVE ajoutée.
+- [Image Debian construite mais scan bloquant](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48268549743) : vulnérabilités HIGH de paquets système, dont plusieurs sans correctif. Corrigé par une base officielle Alpine, puis contrôles verts ; aucune nouvelle exception de CVE ajoutée.
 - [Protections relues](protections.json) : Dooblax write, salariés approbateurs, main avec revue et contrôles obligatoires, production réservée à main sans auto-approbation ni bypass. Les droits du dépôt de cours sont inchangés.
 
 
@@ -42,3 +42,11 @@ Référencer un commit ou un run réel, sa date et ce qu'il démontre. Conserver
 Le groupe confirme que le formateur a retiré E6. Le périmètre évalué est E1–E5. Les règles de métriques Azure et le groupe d’action ont été retirés de Terraform ; les workflows et la barrière de livraison ne demandent plus de destinataire de notification. Aucun résultat de détection d’attaque ni de réception d’email n’est attendu. Les résultats des runs antérieurs restent des traces datées de la version qui les a exécutés.
 
 Les contrôles d’accès, la purge, les scans de dépendances E4 et la détection de dérive E5 sont conservés.
+
+## Finalisation du 9 décembre : état constaté
+
+- [Contrôles verts avant fusion](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48276513845) : 40 tests Python de cette version, trois tests Terraform simulés, build et scan du conteneur.
+- [Première publication depuis main](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48340399088) : qualité et scan réussis, image publiée, attestation échouée car la connexion au registre avait été fermée. Correctif préparé dans la finalisation.
+- Image publiée : `ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:495a3bbe31bf2f0bbc501a1c529dd3a03cb6e36420de9676f9afc0b7da48e602`. Pull anonyme vérifié HTTP 200 ; aucun document dans l’image. Ce digest n’est pas présenté comme déployé.
+- Compte utilisateur connecté au tenant du projet : type Guest, aucun rôle d’annuaire dans la liste retournée, aucun objet applicatif possédé ; lecture globale des applications refusée HTTP 403. Aucun token ni adresse utilisateur exporté dans les preuves publiques. Cela ne démontre pas à lui seul les droits de l’identité de déploiement.
+- Tests locaux de la finalisation : 52 tests Python, couverture 95 %, trois tests JavaScript de session/changement de compte, trois scénarios Terraform simulés réussis. Audit npm : zéro vulnérabilité connue ; scan source réussi avec l’exception réseau déjà documentée. La validation Entra réelle et Azure restent à exécuter.

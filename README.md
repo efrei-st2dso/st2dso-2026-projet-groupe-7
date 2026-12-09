@@ -11,7 +11,7 @@ Rôles du scénario : Dooblax = ESN ; Maxiiime78, ayms94 et cher0ku93 = salarié
 
 **Périmètre révisé : E1 à E5. E6 a été retirée par le formateur, conformément à la confirmation du groupe le 09/12/2026.** Les règles de détection d’attaques et de notification Azure ne sont plus un livrable ni un prérequis. Les contrôles d’accès, la rétention, les rescans de vulnérabilités (E4) et la détection de dérive (E5) restent actifs.
 
-Les outils locaux sont présents ; Azure CLI n'a pas de session connectée. L'accès Azure prévu passe exclusivement par OIDC dans la CI, conformément à `AZURE.md`.
+Les outils locaux sont présents. Un compte invité a été connecté pour l’inspection de ses droits d’annuaire : lecture globale des applications refusée (HTTP 403). Toute création de ressources Azure passe par OIDC dans la CI, conformément à `AZURE.md`.
 
 ## Application et tests sans Docker Desktop
 
@@ -30,7 +30,7 @@ terraform -chdir=terraform test
 
 La démonstration locale écoute uniquement sur `http://127.0.0.1:8000`, utilise des données temporaires et les identités fictives `demo-alice` et `demo-bob`. Ne pas y déposer de vrais documents. Le stockage est effacé à l'arrêt. Ce mode est exclu de l'image de production et refusé si `PORTELUNE_ENV=production`.
 
-En production, l'agent utilise un jeton Entra délégué, limité au scope `access_as_agent` et vérifié par signature, émetteur, audience, expiration et identifiant objet autorisé. L'interface actuelle demande ce jeton dans un champ masqué ; un parcours de connexion interactif reste à réaliser avant usage réel.
+En production, l'agent utilise un jeton Entra délégué, limité au scope `access_as_agent` et vérifié par signature, émetteur, audience, expiration et identifiant objet autorisé. L’interface propose la connexion Microsoft avec MSAL Browser officiel, autorisation par code avec PKCE et cache en mémoire. Aucun mot de passe n’est traité par Portelune. L’inscription Entra et le parcours réel restent à valider sur le tenant du projet.
 
 ## Parcours
 
@@ -50,3 +50,9 @@ En production, l'agent utilise un jeton Entra délégué, limité au scope `acce
 - [État des preuves](docs/projet/preuves.md)
 
 Les builds et les scans d'image s'exécutent sur les runners GitHub, avec publication dans GHCR. Aucun moteur Docker local ni modification du MDM n'est nécessaire. Terraform réutilise `cae-st2dso-partage` et ne crée des ressources que dans le groupe attribué. Aucun `terraform apply` local.
+
+## Finalisation Entra et publication
+
+La PR n°1 a été approuvée par Maxiiime78 puis fusionnée le 09/12/2026. L’image du commit `3924e6df7a3655582582aa23e7d1c2932bd067ac` a été publiée et son téléchargement anonyme vérifié. Le run a échoué ensuite sur l’attestation : la session du registre était fermée trop tôt. Le correctif conserve la connexion jusqu’à l’attestation. Cela ne constitue pas un déploiement Azure.
+
+Le workflow manuel **Entra project registration**, réservé à main et protégé par production, vérifie l’identité de déploiement et ses droits d’annuaire. L’opération `configure` ne crée que l’inscription Portelune et son principal de service, sans secret, sans droit Graph supplémentaire et sans compte utilisateur. Les agents sont des comptes de test existants autorisés par identifiant objet. Aucun droit Contributor Azure n’est assimilé à un droit d’administration Entra.

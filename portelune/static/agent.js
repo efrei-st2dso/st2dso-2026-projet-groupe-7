@@ -1,15 +1,11 @@
 const status = document.querySelector('#status');
-const access = document.querySelector('#access');
-access.addEventListener('input', () => {
-  const link = document.querySelector('#deposit-link');
-  link.hidden = true; link.removeAttribute('href'); link.textContent = '';
-  document.querySelector('#cases').replaceChildren(); status.textContent = '';
-});
 async function api(path, options = {}) {
+  const identity = porteluneAuth.snapshot();
   const response = await fetch(path, {...options, headers: {
-    'Authorization': `Bearer ${document.querySelector('#access').value}`,
+    'Authorization': `Bearer ${await porteluneAuth.token()}`,
     'Content-Type': 'application/json', ...options.headers
   }});
+  if (identity !== porteluneAuth.snapshot()) throw new Error('Compte modifié.');
   if (!response.ok) throw new Error(`Requête refusée (${response.status}).`);
   return response;
 }
@@ -19,9 +15,9 @@ function button(text, action) {
   return node;
 }
 async function refresh() {
-  const identity = access.value;
+  const identity = porteluneAuth.snapshot();
   const cases = await (await api('/api/cases')).json();
-  if (identity !== access.value) return;
+  if (identity !== porteluneAuth.snapshot()) return;
   const root = document.querySelector('#cases'); root.replaceChildren();
   for (const item of cases) {
     const card = document.createElement('article');
@@ -49,12 +45,14 @@ async function refresh() {
 }
 document.querySelector('#refresh').addEventListener('click', () => refresh().catch(e => {status.textContent = e.message;}));
 document.querySelector('#create').addEventListener('click', async () => {
-  const identity = access.value;
+  const identity = porteluneAuth.snapshot();
   try {
     const item = await (await api('/api/cases', {method: 'POST', body: '{}'})).json();
-    if (identity !== access.value) return;
+    if (identity !== porteluneAuth.snapshot()) return;
     const link = document.querySelector('#deposit-link'); link.href = item.deposit_path;
     link.textContent = `Lien de dépôt : ${location.origin}${item.deposit_path}`; link.hidden = false;
     await refresh();
   } catch (e) {status.textContent = e.message;}
 });
+
+window.porteluneRefresh = refresh;

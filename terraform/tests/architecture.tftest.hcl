@@ -12,7 +12,7 @@ variables {
   container_app_environment_id = "/subscriptions/11111111-1111-4111-8111-111111111111/resourceGroups/shared/providers/Microsoft.App/managedEnvironments/cae-st2dso-partage"
   image                        = "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   entra_tenant_id              = "11111111-1111-4111-8111-111111111111"
-  entra_audience               = "api://portelune-synthetic-test"
+  entra_audience               = "33333333-3333-4333-8333-333333333333"
   agent_object_ids             = ["22222222-2222-4222-8222-222222222222"]
 }
 run "safe_architecture" {

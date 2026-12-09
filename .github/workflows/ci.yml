@@ -31,6 +31,13 @@ jobs:
           ruff check .
           ruff format --check .
           pytest -q --junitxml=evidence/junit.xml --cov=portelune --cov-report=xml:evidence/coverage.xml
+      - name: Audit browser authentication dependency
+        run: |
+          python scripts/check_browser_vendor.py
+          npm audit --omit=dev --audit-level=high --json >evidence/browser-audit.json
+          node --check portelune/static/agent-auth.js
+          node --check portelune/static/agent.js
+          node --test tests/browser_auth.test.cjs
       - name: Audit locked dependencies
         run: pip-audit --disable-pip --no-deps -r requirements.txt -f json -o evidence/pip-audit.json
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
@@ -236,13 +243,15 @@ jobs:
           echo "image=$ref" >>"$GITHUB_OUTPUT"
           echo "digest=${ref##*@}" >>"$GITHUB_OUTPUT"
           printf '%s\n' "$ref" >evidence/image.txt
-          docker logout ghcr.io
       - name: Bind image digest to code and workflow
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
           subject-name: ghcr.io/${{ github.repository }}
           subject-digest: ${{ steps.pushed.outputs.digest }}
           push-to-registry: true
+      - name: Close registry session
+        if: always()
+        run: docker logout ghcr.io
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
