@@ -1,6 +1,6 @@
 # Registre des preuves
 
-État : travail local le 8 décembre 2026. **Ne pas confondre code préparé, test simulé, run CI et observation de production.** Aucun run GitHub ni déploiement Azure de cette implémentation n'a été observé.
+État actualisé le 9 décembre 2026 : **des runs CI réels et une connexion OIDC Azure en lecture sont observés ; aucun déploiement Azure de l’application n’a été effectué.** Ne pas confondre tests, image de PR et production.
 
 ## Contrôles locaux
 
@@ -27,3 +27,14 @@ Les preuves locales sont ignorées par Git car les rapports peuvent contenir des
 ## Ajouter une preuve
 
 Référencer un commit ou un run réel, sa date et ce qu'il démontre. Conserver un résultat rouge utile et le correctif correspondant. Pour une acceptation, donner la justification, le périmètre, un responsable et une échéance. Ne jamais remplir une URL de run, un SHA de commit ou une capture avec une valeur fictive.
+
+## Exécutions distantes observées le 9 décembre
+
+- [PR de livraison n°1](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/pull/1) : revue indépendante encore nécessaire.
+- [Premier run rouge](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48267146938) : variables Entra vides transmises à tort aux tests Terraform mockés. Corrigé en limitant les variables aux jobs Azure.
+- [Contrôles qualité verts après correction](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48267756815) : tests Python, audit des dépendances, Terraform et scan source.
+- [Audit OIDC Azure réussi](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48268549588) : groupe du projet en francecentral et environnement partagé lus ; aucune ressource applicative présente. Lecture de l’annuaire Entra refusée à l’identité de plan ; aucune inscription API ni identité d’agent inventée.
+- [Image Debian construite mais scan bloquant](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48268549743) : vulnérabilités HIGH de paquets système, dont plusieurs sans correctif. Base minimale Alpine en cours de validation, aucune nouvelle exception de CVE ajoutée.
+- [Protections relues](protections.json) : Dooblax write, salariés approbateurs, main avec revue et contrôles obligatoires, production réservée à main sans auto-approbation ni bypass. Les droits du dépôt de cours sont inchangés.
+
+L’adresse de notification est stockée comme secret GitHub `ALERT_EMAIL` pour masquer les journaux. Elle n’est pas un mot de passe ni un jeton d’accès. Sa valeur n’est pas incluse dans les fichiers publics ; aucun email n’a été envoyé et aucune réception n’est revendiquée.

@@ -55,4 +55,6 @@ Les règles de protection GitHub sont des contrôles externes : les fichiers YAM
 | Zéro vulnérabilité connue sur 24 dépendances | pip-audit | Vérifié localement le 08/12 | Résultat limité à la base interrogée à cet instant ; pas un scan d'image | [Preuves](preuves.md) |
 | AZU-0012 : endpoint réseau du stockage non restreint | Trivy IaC | Exception proposée, non approuvée | Blob anonyme et clés interdits ; réseau dédié indisponible ; démo sans données réelles ; expiration 11/12 | [Exception](../../.trivyignore.yaml) |
 | Azure CLI sans session connectée ; accès Azure effectif inconnu | Inspection locale | En attente | Le dépôt impose OIDC via CI ; ne pas inventer un succès RBAC | [Mise en service](mise-en-service.md) |
-| Aucun run CI, scan d'image ou déploiement de cette implémentation | GitHub / Azure | À réaliser | Aucun identifiant GitHub utilisable localement ; rôles attribués (Dooblax ESN), Entra et protections à configurer ; adresse d’alerte d’Ilyès renseignée, réception non vérifiée | [Preuves attendues](preuves.md) |
+| Runs CI et scan d’image réels ; aucun déploiement | GitHub / Azure | À réaliser | GitHub connecté, protections relues, audit Azure lecture réussi ; Entra à fournir et revue indépendante attendue ; scan image en correction | [Preuves attendues](preuves.md) |
+
+Les exécutions distantes du 09/12 et leurs résultats rouges/verts sont détaillés dans [le registre des preuves](preuves.md). La base du conteneur fait l’objet d’une correction après un scan réellement bloquant.

@@ -18,9 +18,10 @@
     "email_source": "GitHub Actions secret ALERT_EMAIL (masked in logs; notification address, not an access credential)"
   },
   "ci_minutes_budget": null,
-  "verified_at": null,
-  "status": "roles and alert address assigned; GitHub protections, Azure setup and notification delivery unverified",
+  "verified_at": "2026-12-09T09:16:41.992732+00:00",
+  "status": "GitHub protections verified; Entra agent configuration and independent PR approval pending; no deployment",
   "roles_assigned_on": "2026-12-08",
   "assignment_basis": "Choix du scénario autorisé par Ilyès ; ne décrit pas les employeurs réels.",
-  "alert_address_provided_on": "2026-12-09"
+  "alert_address_provided_on": "2026-12-09",
+  "protection_evidence": "docs/projet/protections.json"
 }
