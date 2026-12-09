@@ -1,0 +1,21 @@
+{
+  "recorded_at_utc": "2026-12-09T18:02:53.202211+00:00",
+  "run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48364350152",
+  "attempt": 2,
+  "job_id": 148525562677,
+  "operation": "audit",
+  "production_approval": "approved by an independent reviewer before execution",
+  "azure_login": "success",
+  "project_group_read": "success",
+  "shared_environment_read": "success",
+  "entra_application_list": {
+    "status": "denied",
+    "http_status": 403
+  },
+  "entra_registration_created": false,
+  "resources_created_by_this_job": false,
+  "credentials_exported": false,
+  "application_deployed": false,
+  "callback_from_verified_environment": "https://projet-g7-portelune.wonderfulcliff-67725120.francecentral.azurecontainerapps.io/auth/callback",
+  "limitation": "The required Microsoft Graph application-list operation is not authorized; no claim that Azure Contributor grants directory rights."
+}

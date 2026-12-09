@@ -13,7 +13,7 @@
   "esn_login": "Dooblax",
   "ci_minutes_budget": null,
   "verified_at": "2026-12-09T09:16:41.992732+00:00",
-  "status": "PR 1 independently approved and merged; image published; Entra registration and deployment identity audit pending",
+  "status": "PRs 1 and 7 independently approved and merged; image published and attested; deployment identity Azure login verified; Microsoft Graph application read denied HTTP 403; no application deployment",
   "roles_assigned_on": "2026-12-08",
   "assignment_basis": "Choix du scénario autorisé par Ilyès ; ne décrit pas les employeurs réels.",
   "protection_evidence": "docs/projet/protections.json",
@@ -34,5 +34,13 @@
     "pull_request": 1,
     "approved_by": "Maxiiime78",
     "merge_commit": "3924e6df7a3655582582aa23e7d1c2932bd067ac"
+  },
+  "finalisation_delivery": {
+    "pull_request": 7,
+    "approved_by": [
+      "ayms94",
+      "Maxiiime78"
+    ],
+    "merge_commit": "d612641bd4f4b721ab1224118e2de46c9bd4e2e6"
   }
 }

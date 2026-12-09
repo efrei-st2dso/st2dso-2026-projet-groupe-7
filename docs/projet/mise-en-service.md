@@ -60,3 +60,9 @@ Estimation de planification, non mesurée : PR 3–8 minutes ; main avec image/p
 
 - [Ressource Container App Terraform](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app)
 - [Advisory officiel Trivy : utiliser des versions saines et épinglées](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23) ; action 0.35.0 au commit officiel, binaire 0.76.1 fixé explicitement. Les checksums des outils locaux ont été vérifiés avant exécution.
+
+## Blocage Entra observé après approbation
+
+Le workflow Entra a été approuvé et exécuté : Azure/login DEPLOY réussit, le groupe du projet et l’environnement partagé sont lisibles, puis Microsoft Graph refuse la lecture des applications (HTTP 403). La répétition du même job ne constitue pas un correctif. Faire configurer l’inscription Portelune par un administrateur autorisé ou obtenir une délégation adaptée au projet. Ne pas demander Global Administrator ni Directory.ReadWrite.All par défaut. Le groupe reste responsable du code, du contrôle des scopes et de la liste des agents. Aucun identifiant d’API fictif ni réutilisation de l’identité de déploiement comme application de connexion.
+
+Callback exact issu du domaine Azure vérifié : `https://projet-g7-portelune.wonderfulcliff-67725120.francecentral.azurecontainerapps.io/auth/callback`. Une seule inscription mono-tenant suffit pour la SPA et l’API actuelles ; retourner son client ID UUID et les identifiants objets des comptes de test autorisés. Aucun secret client n’est requis.
