@@ -9,7 +9,6 @@
 Application, tests, Terraform et workflows sont implémentés. Des runs GitHub réels sont enregistrés dans le registre des preuves. **Aucun déploiement Azure de l’application n’est revendiqué.**
 Rôles du scénario : Dooblax = ESN ; Maxiiime78, ayms94 et cher0ku93 = salariés approbateurs. Les protections GitHub sont appliquées ; l’authentification des agents reste à finaliser.
 
-**Périmètre révisé : E1 à E5. E6 a été retirée par le formateur, conformément à la confirmation du groupe le 09/12/2026.** Les règles de détection d’attaques et de notification Azure ne sont plus un livrable ni un prérequis. Les contrôles d’accès, la rétention, les rescans de vulnérabilités (E4) et la détection de dérive (E5) restent actifs.
 
 Les outils locaux sont présents ; Azure CLI n'a pas de session connectée. L'accès Azure prévu passe exclusivement par OIDC dans la CI, conformément à `AZURE.md`.
 
