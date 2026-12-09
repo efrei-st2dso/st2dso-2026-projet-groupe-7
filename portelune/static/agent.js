@@ -27,7 +27,9 @@ async function refresh() {
     card.append(decision);
     for (const [index, file] of item.files.entries()) {
       card.append(button(`Document ${index + 1}`, async () => {
+        const identity = porteluneAuth.snapshot();
         const blob = await (await api(`/api/cases/${item.id}/documents/${file.id}`)).blob();
+        if (identity !== porteluneAuth.snapshot()) return;
         const url = URL.createObjectURL(blob); const a = document.createElement('a');
         a.href = url; a.download = `document.${file.extension}`; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);

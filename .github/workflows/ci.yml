@@ -31,10 +31,8 @@ jobs:
           ruff check .
           ruff format --check .
           pytest -q --junitxml=evidence/junit.xml --cov=portelune --cov-report=xml:evidence/coverage.xml
-      - name: Audit browser authentication dependency
+      - name: Check browser authentication and session isolation
         run: |
-          python scripts/check_browser_vendor.py
-          npm audit --omit=dev --audit-level=high --json >evidence/browser-audit.json
           node --check portelune/static/agent-auth.js
           node --check portelune/static/agent.js
           node --test tests/browser_auth.test.cjs
@@ -132,9 +130,8 @@ jobs:
       TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
       TF_VAR_location: ${{ vars.AZURE_LOCATION }}
       TF_VAR_container_app_environment_id: ${{ vars.AZURE_CONTAINER_APP_ENVIRONMENT_ID }}
-      TF_VAR_entra_tenant_id: ${{ vars.AZURE_TENANT_ID }}
-      TF_VAR_entra_audience: ${{ vars.ENTRA_AUDIENCE }}
-      TF_VAR_agent_object_ids: ${{ vars.AGENT_OBJECT_IDS }}
+      TF_VAR_github_oauth_client_id: ${{ vars.PORTELUNE_OAUTH_CLIENT_ID }}
+      TF_VAR_agent_github_ids: ${{ vars.AGENT_GITHUB_IDS }}
       TF_IN_AUTOMATION: 'true'
     permissions:
       contents: read
@@ -282,9 +279,8 @@ jobs:
       TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
       TF_VAR_location: ${{ vars.AZURE_LOCATION }}
       TF_VAR_container_app_environment_id: ${{ vars.AZURE_CONTAINER_APP_ENVIRONMENT_ID }}
-      TF_VAR_entra_tenant_id: ${{ vars.AZURE_TENANT_ID }}
-      TF_VAR_entra_audience: ${{ vars.ENTRA_AUDIENCE }}
-      TF_VAR_agent_object_ids: ${{ vars.AGENT_OBJECT_IDS }}
+      TF_VAR_github_oauth_client_id: ${{ vars.PORTELUNE_OAUTH_CLIENT_ID }}
+      TF_VAR_agent_github_ids: ${{ vars.AGENT_GITHUB_IDS }}
       TF_IN_AUTOMATION: 'true'
       ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID_DEPLOY }}
       TF_VAR_image: ${{ needs.image.outputs.image }}

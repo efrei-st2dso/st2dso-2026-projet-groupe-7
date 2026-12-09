@@ -1,5 +1,6 @@
 """Run hourly as a scheduled Container Apps Job using the application identity."""
 
+import json
 import time
 
 from portelune.app import audit, create_app
@@ -23,6 +24,13 @@ def purge(store, now=None):
             store.delete(document)
         store.delete(key)
         count += 1
+    for key in store.keys("auth/"):
+        try:
+            raw, _ = store.get(key)
+        except KeyError:
+            continue
+        if json.loads(raw)["expires_at"] <= now:
+            store.delete(key)
     audit("purge_completed")
     return count
 

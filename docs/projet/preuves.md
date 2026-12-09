@@ -15,8 +15,8 @@ Les preuves locales sont ignorées par Git car les rapports peuvent contenir des
 | Exigence / contrôle | Preuve attendue | État |
 |---|---|---|
 | E1 séparation | Protection main, règles production, rôles salariés/ESN, refus d'auto-approbation et double intervention | Rôles attribués : Dooblax ESN ; Maxiiime78, ayms94, cher0ku93 salariés ; règles appliquées et relues ; PR n°1 approuvée par Maxiiime78 et fusionnée |
-| E2 OIDC | Run lecture réussi puis déploiement avec identités distinctes ; rôle runtime limité | Connexion de lecture OIDC prouvée ; identité de déploiement à tester |
-| E3 provenance | SHA commit, URL run, digest, SBOM image, attestation, version servie et digest de la révision | Image de main publiée et pull anonyme vérifié ; attestation initiale en échec, aucune révision Azure |
+| E2 OIDC | Run lecture réussi puis déploiement avec identités distinctes ; rôle runtime limité | Connexions OIDC plan et deploy prouvées ; rôle runtime et apply à tester |
+| E3 provenance | SHA commit, URL run, digest, SBOM image, attestation, version servie et digest de la révision | Image de main publiée et attestée après correction ; aucune révision Azure |
 | E4 <72 h | Publication advisory UTC → livraison corrigée UTC, astreinte week-end, scan de l'image déployée | Organisation et notification à confirmer |
 | E5 prévention | Run rouge sur mutation dangereuse puis correctif vert ; plan appliqué conforme | Tests de mutations dangereuses réussis en local et dans la CI ; plan Azure réel non exécuté |
 | E5 dérive | Modification de test autorisée puis détection refresh-only, sans correction à la main | À préparer avec le formateur, aucune dérive réelle revendiquée |
@@ -50,3 +50,16 @@ Les contrôles d’accès, la purge, les scans de dépendances E4 et la détecti
 - Image publiée : `ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:495a3bbe31bf2f0bbc501a1c529dd3a03cb6e36420de9676f9afc0b7da48e602`. Pull anonyme vérifié HTTP 200 ; aucun document dans l’image. Ce digest n’est pas présenté comme déployé.
 - Compte utilisateur connecté au tenant du projet : type Guest, aucun rôle d’annuaire dans la liste retournée, aucun objet applicatif possédé ; lecture globale des applications refusée HTTP 403. Aucun token ni adresse utilisateur exporté dans les preuves publiques. Cela ne démontre pas à lui seul les droits de l’identité de déploiement.
 - Tests locaux de la finalisation : 52 tests Python, couverture 95 %, trois tests JavaScript de session/changement de compte, trois scénarios Terraform simulés réussis. Audit npm : zéro vulnérabilité connue ; scan source réussi avec l’exception réseau déjà documentée. La validation Entra réelle et Azure restent à exécuter.
+
+## Résultats après revue et fusion de la finalisation
+
+- La PR n°7 a été approuvée par ayms94 et Maxiiime78 puis fusionnée à `d612641bd4f4b721ab1224118e2de46c9bd4e2e6`.
+- [Run main réussi](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48363208321) : qualité, scan, publication et attestation de l’image réussis. Image exacte : `sha256:f5868c76b4c3da221ef953e967e1e1cc8b4d1a4aedffe1e2fa2dc5c83c9b01d6` ; SBOM 64 composants ; zéro HIGH/CRITICAL dans le rapport daté. [Attestation](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/attestations/78795110). Les étapes plan et production ont été ignorées, pas exécutées avec succès.
+- [Audit DEPLOY approuvé](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48364350152), tentative 2 : connexion OIDC avec l’identité de déploiement réussie, groupe du projet et domaine réel de l’environnement partagé lus. `GET /applications` de Microsoft Graph refusé HTTP 403. [Résumé sans secret](entra-audit.json). Aucun apply ni création d’inscription ou de ressources par ce job.
+- Répétition locale réelle dans le navigateur : création sous demo-alice, dépôt du PDF fictif, visibilité de Document 1 pour Alice, zéro dossier pour demo-bob, décision, puis nouveau dépôt refusé HTTP 410. Cette répétition SQLite est explicitement locale et ne prouve pas une intégration Azure.
+
+## Variante OAuth GitHub (avant publication)
+
+Sur instruction utilisateur, l’authentification des agents est remplacée par GitHub OAuth Device Flow. L’application dédiée a réellement été créée sur cher0ku93, Device Flow et expiration activés, sans secret client. Les variables publiques PORTELUNE_OAUTH_CLIENT_ID et AGENT_GITHUB_IDS ont été enregistrées et relues. La création de cette inscription n’est pas une preuve de connexion d’agent.
+
+Validation locale de cette variante : 55 tests Python, couverture 95 %, trois tests JavaScript de session et quatre scénarios Terraform simulés. Le scan source HIGH/CRITICAL passe avec l’exception réseau déjà documentée. La source contient une description OpenAPI, et la politique Terraform refuse les comptes ESN/inconnus dans la configuration des agents. Les anciens scans et attestations restent attachés à leur version ; construire et scanner cette variante dans un nouveau run avant tout déploiement.

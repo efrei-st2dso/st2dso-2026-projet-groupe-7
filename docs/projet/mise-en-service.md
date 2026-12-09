@@ -24,8 +24,8 @@ Les variables Azure déjà annoncées par le formateur sont documentées dans `A
 
 | Variable supplémentaire | Valeur à obtenir / vérifier |
 |---|---|
-| `ENTRA_AUDIENCE` | Client ID UUID de l’API Entra v2, également utilisé par la SPA ; scope `api://CLIENT_ID/access_as_agent` |
-| `AGENT_OBJECT_IDS` | Tableau JSON des identifiants objets des agents de test autorisés, ex. format `["UUID"]` sans inventer les UUID |
+| `PORTELUNE_OAUTH_CLIENT_ID` | `Ov23li7xmjae8appnyTe`, client ID public de l’application GitHub créée et vérifiée |
+| `AGENT_GITHUB_IDS` | `[104194626,124362575,134039655]`, identifiants salariés vérifiés sur GitHub ; ESN exclue |
 | `ESN_LOGIN` | Fixé à `Dooblax` dans le workflow |
 | `RELEASE_APPROVERS` | Fixé à `["Maxiiime78","ayms94","cher0ku93"]` dans le workflow ; configurer ces mêmes comptes dans `production` |
 | `PROTECTIONS_VERIFIED` | `true` uniquement après vérification des règles actives et des rôles ; laisser absent sinon |
@@ -34,11 +34,11 @@ Les variables Azure déjà annoncées par le formateur sont documentées dans `A
 
 ## 3. Identité des agents
 
-Les identités du pipeline ne sont pas les comptes des agents de l'application. Le groupe doit provisionner ou configurer l’authentification et les comptes de test. L’implémentation actuelle utilise une inscription API Entra, des jetons v2 et le scope délégué `access_as_agent`. Vérifier les droits de l’identité de déploiement avant de conclure qu’un administrateur Entra est nécessaire : le refus observé jusqu’ici concerne uniquement l’identité de plan. Si les droits d’annuaire requis ne sont pas disponibles, demander une délégation adaptée ou choisir un mécanisme d’authentification compatible avec le périmètre autorisé. L'application vérifie signature RS256, émetteur, audience, tenant, temps et identifiant objet. Aucun endpoint ne fait confiance à un simple `X-MS-CLIENT-PRINCIPAL-ID`.
+Le groupe a choisi GitHub OAuth Device Flow après le refus réel de Microsoft Graph avec l’identité de plan, le compte invité et l’identité DEPLOY. L’application OAuth « Portelune - Groupe 7 », appartenant à cher0ku93, est enregistrée avec Device Flow et expiration activés. Aucun secret client généré, aucun scope de dépôt, d’organisation ou d’email demandé. Le groupe n’a pas élargi ses droits Entra.
 
-L’interface de production utilise le bouton « Se connecter avec Microsoft », via MSAL Browser officiel 5.31.1 servi depuis l’application et verrouillé par version, intégrité npm et empreintes des fichiers. Le flux est une autorisation par code avec PKCE, sans secret client ; les jetons restent en mémoire. Le callback `/auth/callback` contient uniquement le pont Microsoft. Le champ d’identité fictive n’existe que dans la démo locale. Le parcours avec le vrai tenant reste à vérifier avant de le déclarer fonctionnel.
+Le site demande un code utilisateur, puis l’utilisateur le valide lui-même sur GitHub. Le serveur lit l’identité numérique depuis GitHub et autorise uniquement les salariés configurés. Il écarte les jetons GitHub et retourne une session Portelune de 256 bits valable une heure, dont seule l’empreinte est conservée. Le navigateur garde le secret en mémoire. Voir [le contrat de l’API](api.md). Les identités fictives restent exclusivement locales ; en production les variables incomplètes, un inconnu et l’ESN sont refusés.
 
-Après revue et fusion de la finalisation, lancer **Entra project registration** sur main, opération `audit`. Un autre salarié doit approuver ce job de production. Il utilise `AZURE_CLIENT_ID_DEPLOY`, lit le groupe et le domaine réel de l’environnement partagé, puis vérifie l’accès Microsoft Graph. Si les droits sont suffisants, lancer `configure` après approbation : inscription mono-tenant, jetons v2, scope délégué `access_as_agent`, callback HTTPS exact du projet, aucune clé ni mot de passe. Le script refuse les callbacks hors projet et les remplacements de configurations existantes inattendues. Il ne modifie aucun droit d’annuaire. Renseigner `ENTRA_AUDIENCE` avec le client ID UUID obtenu ; la SPA et l’API utilisent cette inscription unique. Le refus de lecture Graph du compte invité a été constaté ; les droits de déploiement restent à mesurer par ce workflow.
+Le callback requis pour l’inscription GitHub est l’URL exacte du projet `/auth/callback`. Le flux choisi n’utilise pas ce callback ; cette route retire tout paramètre en redirigeant vers l’accueil sans créer de session. Les retours OAuth sont exclusivement traités dans les échanges serveur. Ne pas journaliser ou filmer les secrets de session, device_code ou jetons GitHub. Le code utilisateur doit provenir d’une connexion que l’utilisateur vient de démarrer sur Portelune.
 
 ## 4. Première exécution et registre
 
@@ -46,7 +46,7 @@ Après revue et fusion de la finalisation, lancer **Entra project registration**
 2. Faire fusionner selon la protection ; lancer **Azure access audit (read only)** sur `main`. Conserver le run et les rapports filtrés. Cela prouve une connexion OIDC de lecture, pas encore tous les droits de déploiement.
 3. Sur `main`, le job `image` construit, scanne puis publie dans `ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7`. Le dépôt/organisation doit autoriser la publication de packages par Actions. La première publication GHCR peut être privée : un propriétaire doit autoriser la visibilité publique de ce package de code uniquement. Si cette visibilité n'est pas autorisée, faire valider une variante ACR Tasks au lieu d'ajouter un mot de passe.
 4. La production teste le pull **sans identifiant** avant toute connexion Azure. Si le package est privé, le job échoue sans créer de ressource.
-5. Après confirmation des variables et protections, le job `azure-plan` utilise l'identité de lecture. Son tout premier plan peut employer un digest zéro **uniquement pour visualiser la création** ; ce plan n'est jamais appliqué. Le job de production planifie séparément avec le digest réellement construit, puis applique exclusivement ce fichier binaire après contrôle.
+5. Après revue indépendante de la variante OAuth et confirmation des variables et protections, le job `azure-plan` utilise l'identité de lecture. Son tout premier plan peut employer un digest zéro **uniquement pour visualiser la création** ; ce plan n'est jamais appliqué. Le job de production planifie séparément avec le digest réellement construit, puis applique exclusivement ce fichier binaire après contrôle.
 6. Un autre salarié approuve `production`. OIDC deploy et Terraform créent les ressources prévues. Aucune commande de mutation Azure ni `terraform apply` depuis le Mac.
 7. Vérifier `/healthz`, `/version`, digest de la révision, parcours de deux agents, refus candidat en lecture, exécution de purge. Une validation Terraform locale ne prouve pas les quotas, RBAC conditionnels, restrictions Azure ou délais de propagation.
 
@@ -60,3 +60,9 @@ Estimation de planification, non mesurée : PR 3–8 minutes ; main avec image/p
 
 - [Ressource Container App Terraform](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app)
 - [Advisory officiel Trivy : utiliser des versions saines et épinglées](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23) ; action 0.35.0 au commit officiel, binaire 0.76.1 fixé explicitement. Les checksums des outils locaux ont été vérifiés avant exécution.
+
+## Trace de l’option Entra abandonnée
+
+Le run `48364350152` a été approuvé et exécuté : Azure/login DEPLOY réussit, le groupe du projet et l’environnement partagé sont lisibles, puis Microsoft Graph refuse la lecture des applications (HTTP 403). La preuve est conservée dans `entra-audit.json`. L’option Entra pour les comptes agents est retirée du code, sans modifier la fédération Azure du pipeline. Aucune inscription Entra fictive et aucune réutilisation de l’identité de déploiement comme compte agent.
+
+L’attribution Blob cible l’identité managée nouvellement créée. Le fournisseur reçoit `skip_service_principal_aad_check=true`, option officielle pour éviter une vérification d’annuaire lors de sa propagation et déclarer le type ServicePrincipal. Les droits Azure et les conditions RBAC du formateur continuent de s’appliquer ; aucune permission Graph n’est accordée. [Documentation HashiCorp](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment).

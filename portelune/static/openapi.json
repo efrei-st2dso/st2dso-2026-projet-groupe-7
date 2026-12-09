@@ -1,0 +1,431 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Portelune",
+    "version": "1.0.0",
+    "description": "Prototype pedagogique ; documents fictifs. OAuth identifie les agents et l’API applique la propriete des dossiers. Les jetons GitHub ne sont jamais acceptes comme sessions Portelune."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Etat du processus",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Processus disponible"
+          }
+        }
+      }
+    },
+    "/version": {
+      "get": {
+        "summary": "Commit et execution ayant construit cette image",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Commit et URL du pipeline"
+          }
+        }
+      }
+    },
+    "/auth/config": {
+      "get": {
+        "summary": "Mode de connexion public",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "github-oauth ; aucun identifiant agent ni secret"
+          }
+        }
+      }
+    },
+    "/auth/device": {
+      "post": {
+        "summary": "Demarrer une connexion GitHub",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Code utilisateur, URL GitHub, challenge prive et duree"
+          },
+          "403": {
+            "description": "Origine refusee"
+          },
+          "429": {
+            "description": "Trop de demandes"
+          },
+          "503": {
+            "description": "Fournisseur indisponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origine exacte du site Portelune ; le navigateur la fournit."
+          },
+          {
+            "name": "X-Portelune-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/auth/device/poll": {
+      "post": {
+        "summary": "Attendre la validation GitHub",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "pending avec intervalle ou connected avec session et expiration"
+          },
+          "401": {
+            "description": "Code expire ou refuse"
+          },
+          "403": {
+            "description": "Agent non autorise"
+          },
+          "429": {
+            "description": "Respecter Retry-After"
+          },
+          "503": {
+            "description": "GitHub indisponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "challenge"
+                ],
+                "properties": {
+                  "challenge": {
+                    "type": "string",
+                    "description": "Challenge prive retourne au demarrage ; ne pas journaliser"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origine exacte du site Portelune ; le navigateur la fournit."
+          },
+          {
+            "name": "X-Portelune-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Revoquer la session Portelune",
+        "security": [
+          {
+            "PorteluneSession": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Session revoquee"
+          },
+          "401": {
+            "description": "Session absente"
+          },
+          "403": {
+            "description": "Origine refusee"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origine exacte du site Portelune ; le navigateur la fournit."
+          },
+          {
+            "name": "X-Portelune-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/cases": {
+      "post": {
+        "summary": "Creer un dossier appartenant a l’agent connecte",
+        "security": [
+          {
+            "PorteluneSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "id et deposit_path avec secret de depot temporaire"
+          },
+          "401": {
+            "description": "Session refusee"
+          }
+        }
+      },
+      "get": {
+        "summary": "Lister les dossiers de l’agent connecte",
+        "security": [
+          {
+            "PorteluneSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste des dossiers autorises"
+          },
+          "401": {
+            "description": "Session refusee"
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/documents/{file_id}": {
+      "get": {
+        "summary": "Telecharger un document du dossier propre",
+        "security": [
+          {
+            "PorteluneSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binaire telecharge en piece jointe"
+          },
+          "401": {
+            "description": "Session refusee"
+          },
+          "404": {
+            "description": "Document absent, expire ou autre proprietaire"
+          }
+        },
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/cases/{case_id}/decision": {
+      "post": {
+        "summary": "Prendre une decision et fixer la retention a trente jours",
+        "security": [
+          {
+            "PorteluneSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "decision et delete_at Unix"
+          },
+          "400": {
+            "description": "Decision invalide"
+          },
+          "401": {
+            "description": "Session refusee"
+          },
+          "404": {
+            "description": "Dossier inaccessible"
+          },
+          "409": {
+            "description": "Decision deja prise ou conflit concurrent"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "decision"
+                ],
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "retained",
+                      "rejected"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/deposits/{case_id}": {
+      "post": {
+        "summary": "Deposer un document sans compte candidat",
+        "security": [
+          {
+            "DepositToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Document recu"
+          },
+          "403": {
+            "description": "Lien invalide"
+          },
+          "404": {
+            "description": "Dossier absent"
+          },
+          "409": {
+            "description": "Limite de dix documents ou conflit"
+          },
+          "410": {
+            "description": "Lien expire ou decision deja prise"
+          },
+          "413": {
+            "description": "Plus de cinq Mio"
+          },
+          "415": {
+            "description": "Format non autorise"
+          }
+        },
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "document"
+                ],
+                "properties": {
+                  "document": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PDF, PNG ou JPEG ; 5 Mio maximum ; documents fictifs exclusivement"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "PorteluneSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Opaque Portelune session",
+        "description": "Session courte issue du parcours GitHub OAuth ; pas un PAT GitHub."
+      },
+      "DepositToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Deposit-Token"
+      }
+    }
+  }
+}

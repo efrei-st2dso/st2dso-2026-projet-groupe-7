@@ -10,10 +10,10 @@ import uuid
 from functools import wraps
 
 import jwt
-from flask import Flask, abort, g, jsonify, render_template, request, send_file
+from flask import Flask, abort, g, jsonify, redirect, render_template, request, send_file
 from werkzeug.exceptions import HTTPException
 
-from portelune.auth import EntraVerifier
+from portelune.auth import AuthFailure, GitHubProvider, GitHubSessions
 from portelune.storage import BlobStore, Conflict, load_case, save_case
 
 MAX_FILES = 10
@@ -27,7 +27,7 @@ def audit(event):
     audit_logger.warning(json.dumps({"event": event, "time": int(time.time())}))
 
 
-def create_app(config=None, store=None, verifier=None, clock=time.time):
+def create_app(config=None, store=None, verifier=None, clock=time.time, oauth=None):
     app = Flask(__name__)
     app.config.update(
         MAX_CONTENT_LENGTH=MAX_BYTES + 65536,
@@ -44,24 +44,32 @@ def create_app(config=None, store=None, verifier=None, clock=time.time):
             for k in [
                 "STORAGE_ACCOUNT_URL",
                 "MANAGED_IDENTITY_CLIENT_ID",
-                "ENTRA_TENANT_ID",
-                "ENTRA_AUDIENCE",
-                "ENTRA_CLIENT_ID",
-                "AGENT_OBJECT_IDS",
+                "GITHUB_OAUTH_CLIENT_ID",
+                "GITHUB_AGENT_IDS",
+                "PUBLIC_ORIGIN",
             ]
         ):
             raise RuntimeError("Production identity/storage configuration incomplete")
         store = BlobStore(
             os.environ["STORAGE_ACCOUNT_URL"], os.environ["MANAGED_IDENTITY_CLIENT_ID"]
         )
-        verifier = EntraVerifier(
-            os.environ["ENTRA_TENANT_ID"],
-            os.environ["ENTRA_AUDIENCE"],
-            os.environ["AGENT_OBJECT_IDS"].split(","),
+        app.config["PUBLIC_ORIGIN"] = os.environ["PUBLIC_ORIGIN"]
+        if app.config["PUBLIC_ORIGIN"] != (
+            "https://projet-g7-portelune."
+            "wonderfulcliff-67725120.francecentral.azurecontainerapps.io"
+        ):
+            raise RuntimeError("Unexpected production origin")
+        oauth = GitHubSessions(
+            store,
+            GitHubProvider(os.environ["GITHUB_OAUTH_CLIENT_ID"]),
+            json.loads(os.environ["GITHUB_AGENT_IDS"]),
+            clock,
         )
+        verifier = oauth
     elif not app.config["TESTING"]:
         raise RuntimeError("Use tests or configure production; no development auth bypass")
     app.extensions["store"] = store
+    app.extensions["oauth"] = oauth
 
     def agent_required(fn):
         @wraps(fn)
@@ -105,19 +113,10 @@ def create_app(config=None, store=None, verifier=None, clock=time.time):
                 "Referrer-Policy": "no-referrer",
                 "X-Frame-Options": "DENY",
                 "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; "
-                "base-uri 'none'; form-action 'self'; "
-                "connect-src 'self' https://login.microsoftonline.com; "
-                "frame-src 'self' https://login.microsoftonline.com",
+                "base-uri 'none'; form-action 'self'; connect-src 'self'; frame-src 'none'",
                 "Strict-Transport-Security": "max-age=31536000",
             }
         )
-        if request.path == "/auth/callback":
-            # MSAL's same-origin bridge may run in its own silent iframe.
-            response.headers["X-Frame-Options"] = "SAMEORIGIN"
-            response.headers["Content-Security-Policy"] = (
-                "default-src 'none'; script-src 'self'; frame-ancestors 'self'; "
-                "base-uri 'none'; form-action 'none'"
-            )
         return response
 
     @app.errorhandler(HTTPException)
@@ -130,22 +129,63 @@ def create_app(config=None, store=None, verifier=None, clock=time.time):
 
     @app.get("/")
     def index():
-        return render_template("index.html", synthetic=app.config["TESTING"])
+        return render_template("index.html", synthetic=app.config["TESTING"] and oauth is None)
 
     @app.get("/auth/config")
     def auth_config():
-        if not app.config["PRODUCTION"]:
+        if oauth is None:
             return jsonify(mode="synthetic-local")
-        return jsonify(
-            mode="entra",
-            clientId=os.environ["ENTRA_CLIENT_ID"],
-            authority=f"https://login.microsoftonline.com/{os.environ['ENTRA_TENANT_ID']}",
-            scope=f"api://{os.environ['ENTRA_AUDIENCE']}/access_as_agent",
-        )
+        return jsonify(mode="github-oauth", session_seconds=3600)
+
+    def oauth_request():
+        if oauth is None:
+            abort(503)
+        if (
+            request.headers.get("Origin") != app.config.get("PUBLIC_ORIGIN")
+            or request.headers.get("X-Portelune-Request") != "1"
+            or request.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"
+            or not request.is_json
+        ):
+            abort(403)
+
+    @app.errorhandler(AuthFailure)
+    def oauth_error(error):
+        audit("oauth_denied")
+        response = jsonify(error=error.code)
+        if error.retry_after:
+            response.headers["Retry-After"] = str(error.retry_after)
+        return response, error.status
+
+    @app.post("/auth/device")
+    def start_oauth():
+        oauth_request()
+        return jsonify(oauth.start()), 201
+
+    @app.post("/auth/device/poll")
+    def poll_oauth():
+        oauth_request()
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            abort(400)
+        return jsonify(oauth.poll(body.get("challenge")))
+
+    @app.post("/auth/logout")
+    def logout_oauth():
+        oauth_request()
+        auth = request.headers.get("Authorization", "")
+        if not auth.startswith("Bearer "):
+            abort(401)
+        oauth.revoke(auth[7:])
+        return "", 204
 
     @app.get("/auth/callback")
-    def auth_callback():
-        return render_template("auth-callback.html")
+    def unused_web_callback():
+        # Registration requires a URI; device OAuth exchanges only private POST bodies.
+        return redirect("/", code=303)
+
+    @app.get("/openapi.json")
+    def api_schema():
+        return app.send_static_file("openapi.json")
 
     @app.get("/deposit/<uuid:case_id>")
     def deposit_page(case_id):

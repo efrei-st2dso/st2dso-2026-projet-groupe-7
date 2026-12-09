@@ -13,9 +13,8 @@ REQUIRED = [
     "TFSTATE_CONTAINER",
     "TF_VAR_resource_group_name",
     "TF_VAR_container_app_environment_id",
-    "TF_VAR_entra_tenant_id",
-    "TF_VAR_entra_audience",
-    "TF_VAR_agent_object_ids",
+    "TF_VAR_github_oauth_client_id",
+    "TF_VAR_agent_github_ids",
     "ESN_LOGIN",
     "RELEASE_APPROVERS",
     "PROTECTIONS_VERIFIED",
@@ -28,11 +27,18 @@ def check(env, deployment=False):
         errors.append("An administrator must verify branch and production protections")
     try:
         approvers = json.loads(env.get("RELEASE_APPROVERS", "[]"))
-        agents = json.loads(env.get("TF_VAR_agent_object_ids", "[]"))
+        agents = json.loads(env.get("TF_VAR_agent_github_ids", "[]"))
         if not isinstance(approvers, list) or len(set(approvers)) < 2:
             errors.append("At least two distinct employee approvers must be designated")
-        if not isinstance(agents, list) or not agents:
-            errors.append("An approved agent list is required")
+        if (
+            not isinstance(agents, list)
+            or len(set(agents)) < 2
+            or any(
+                type(agent) is not int or agent not in {104194626, 124362575, 134039655}
+                for agent in agents
+            )
+        ):
+            errors.append("At least two approved employee GitHub IDs required; ESN excluded")
         if env.get("ESN_LOGIN", "").casefold() in {a.casefold() for a in approvers}:
             errors.append("ESN cannot approve production")
     except (ValueError, TypeError, AttributeError):

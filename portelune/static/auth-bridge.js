@@ -1,1 +1,0 @@
-msalRedirectBridge.broadcastResponseToMainFrame();

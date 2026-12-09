@@ -6,7 +6,7 @@ Périmètre révisé le 09/12/2026 : E1–E5. E6 est retirée ; aucune règle Az
 
 ![Architecture cible, non encore déployée](architecture.svg)
 
-HTTPS vers Container Apps dans l'environnement partagé. Agent : jeton Entra vérifié par l'API ; candidat : lien limité au dépôt. L'API et le job de purge accèdent au stockage Blob privé par identité managée. Les journaux applicatifs utiles au diagnostic n’incluent ni jeton ni document. Les identités GitHub plan et déploiement sont distinctes, selon `AZURE.md`. GHCR contient le code et ses dépendances, jamais les documents.
+HTTPS vers Container Apps dans l'environnement partagé. Agent : GitHub OAuth puis session Portelune vérifiée par l’API ; candidat : lien limité au dépôt. L'API et le job de purge accèdent au stockage Blob privé par identité managée. Les journaux applicatifs utiles au diagnostic n’incluent ni jeton ni document. Les identités GitHub plan et déploiement sont distinctes, selon `AZURE.md`. GHCR contient le code et ses dépendances, jamais les documents.
 
 ## Chaîne, du commit à l'exploitation
 
@@ -31,7 +31,7 @@ Les règles de protection GitHub sont des contrôles externes : les fichiers YAM
 
 | Contrôle | Étape | Ce qu'il détecte | Bloque, alerte ou périodique | Pourquoi |
 |---|---|---|---|---|
-| Tests de parcours, IDOR, JWT réels, lien expiré, rétention, concurrence | PR / commit | Fuite entre agents, auth invalide, conservation ou écrasement de données | Bloquant | Fonctions essentielles du coffre et régression à fort impact |
+| Tests de parcours, IDOR, OAuth, sessions et refus ESN, lien expiré, rétention, concurrence | PR / commit | Fuite entre agents, auth invalide, conservation ou écrasement de données | Bloquant | Fonctions essentielles du coffre et régression à fort impact |
 | Ruff, y compris règles de sécurité | PR / commit | Erreurs Python et constructions dangereuses simples | Bloquant | Rapide, reproductible ; ce n'est pas un audit complet de code |
 | pip-audit sur 24 dépendances verrouillées | PR / commit | Vulnérabilités publiées des dépendances Python | Bloquant, toute vulnérabilité connue | Petit périmètre ; corriger ou examiner avant livraison, sans suppression globale du contrôle |
 | Trivy secrets et configurations HIGH/CRITICAL | PR / commit | Secrets dans l'arbre courant, défauts IaC | Bloquant sauf exception ciblée et datée | Empêcher les fuites et erreurs évidentes ; historique Git à auditer séparément si un secret y a figuré |
@@ -56,6 +56,6 @@ Les règles de protection GitHub sont des contrôles externes : les fichiers YAM
 | Zéro vulnérabilité connue sur 24 dépendances | pip-audit | Vérifié localement le 08/12 | Résultat limité à la base interrogée à cet instant ; pas un scan d'image | [Preuves](preuves.md) |
 | AZU-0012 : endpoint réseau du stockage non restreint | Trivy IaC | Exception proposée, non approuvée | Blob anonyme et clés interdits ; réseau dédié indisponible ; démo sans données réelles ; expiration 11/12 | [Exception](../../.trivyignore.yaml) |
 | Compte invité connecté ; accès OIDC de lecture vérifié | Inspection locale et CI | Lecture vérifiée | Droits annuaire utilisateur limités ; droits deploy à tester par job protégé | [Mise en service](mise-en-service.md) |
-| Runs CI et scan d’image réels ; aucun déploiement | GitHub / Azure | À réaliser | PR n°1 approuvée et fusionnée ; image publique construite et scannée ; correction de l’attestation en cours ; Entra et déploiement à terminer | [Preuves attendues](preuves.md) |
+| Runs CI et scan d’image réels ; aucun déploiement | GitHub / Azure | À réaliser | PR n°1 approuvée et fusionnée ; image publique construite et scannée ; attestation corrigée et vérifiée ; variante OAuth et déploiement à terminer | [Preuves attendues](preuves.md) |
 
-Les exécutions distantes du 09/12 et leurs résultats rouges/verts sont détaillés dans [le registre des preuves](preuves.md). La base du conteneur a été corrigée après un scan réellement bloquant. La connexion Microsoft interactive et son contrôle d’intégrité sont ajoutés dans la finalisation ; ils restent à tester avec l’inscription réelle.
+Les exécutions distantes du 09/12 et leurs résultats rouges/verts sont détaillés dans [le registre des preuves](preuves.md). La base du conteneur a été corrigée après un scan réellement bloquant. La variante OAuth retire la dépendance à la gestion des inscriptions Entra pour les agents ; elle doit produire ses propres runs et preuves de parcours réels.

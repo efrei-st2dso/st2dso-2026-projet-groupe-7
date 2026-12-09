@@ -38,7 +38,7 @@ Service principal avec secret ; identifiants Azure d’un développeur ; OIDC f�
 
 ### Choix
 
-OIDC natif fourni : identité plan sur PR/main, identité deploy uniquement avec environment: production. ARM_USE_OIDC et backend Azure AD sans clé. Identité managée runtime avec Storage Blob Data Contributor limité au compte de stockage. Pas de Key Vault artificiel : aucun secret applicatif n’est nécessaire. GHCR public pour l’image contenant uniquement code et dépendances ; pull anonyme vérifié avant apply. L’authentification des agents repose sur Entra, signature JWT et liste d’identifiants objets, pas sur un en-tête d’identité déclaratif. Le navigateur utilise MSAL officiel avec PKCE et cache en mémoire, sans secret client.
+OIDC natif fourni : identité plan sur PR/main, identité deploy uniquement avec environment: production. ARM_USE_OIDC et backend Azure AD sans clé. Identité managée runtime avec Storage Blob Data Contributor limité au compte de stockage. Pas de Key Vault artificiel : aucune clé applicative permanente n’est nécessaire. GHCR public pour l’image contenant uniquement code et dépendances ; pull anonyme vérifié avant apply. L’authentification des agents utilise GitHub OAuth Device Flow sans scope de dépôt ni secret client, puis une session Portelune d’une heure. Le serveur vérifie l’identifiant numérique du compte, exclut l’ESN et ne persiste ni jeton GitHub ni refresh token. Seule l’empreinte de session est conservée dans le conteneur privé auth.
 
 ### Options écartées et pourquoi
 
@@ -46,11 +46,11 @@ Secret du service principal : rotation et divulgation possibles, contraire à E2
 
 ### Risque accepté
 
-Un job autorisé obtient des droits temporaires : la protection des workflows et de production reste indispensable. Image publique : code inspectable, accepté pour ce dépôt déjà public ; aucune donnée candidate dans l’image. Endpoint Blob public authentifié : exception réseau ciblée jusqu’au 11/12, à faire approuver, réservée aux données fictives. L’inscription Entra de l’API et ses scopes ne sont pas fournis : pas d’identité d’agent inventée.
+Un job autorisé obtient des droits temporaires : la protection des workflows et de production reste indispensable. Image publique : code inspectable, accepté pour ce dépôt déjà public ; aucune donnée candidate dans l’image. Endpoint Blob public authentifié : exception réseau ciblée jusqu’au 11/12, à faire approuver, réservée aux données fictives. La gestion Entra des comptes agents a été abandonnée après un refus Graph réellement observé ; le pipeline Azure conserve Entra/OIDC. Les comptes GitHub salariés existaient et leurs identifiants ont été vérifiés.
 
 ### Trace (commit ou run)
 
-[AZURE.md](../../AZURE.md), [identité/stockage](../../terraform/main.tf), [JWT](../../portelune/auth.py), [audit Azure en lecture](../../.github/workflows/access-audit.yml). Fournisseur Terraform validé localement. Connexion OIDC, attribution RBAC et inscription Entra à prouver par de vrais runs. Aucun secret ou jeton exporté.
+[AZURE.md](../../AZURE.md), [identité/stockage](../../terraform/main.tf), [OAuth et sessions](../../portelune/auth.py), [audit Azure en lecture](../../.github/workflows/access-audit.yml). Fournisseur Terraform validé localement. Connexions OIDC plan/deploy vérifiées ; rôle runtime et parcours OAuth réel encore à prouver. Aucun secret ou jeton exporté.
 
 ## 3. Preuve de ce qui tourne en production (E3)
 
@@ -90,7 +90,7 @@ URL directe vers un blob avec SAS ; lien applicatif donnant lecture et écriture
 
 ### Choix
 
-Lien de dépôt aléatoire 256 bits, hash en métadonnées, secret dans le fragment puis dans un en-tête hors URL, validité 7 jours. Aucun endpoint candidat de lecture. Propriétaire du dossier fixé à la création depuis le JWT vérifié ; jamais fourni par le navigateur. Décision irréversible retenu/non retenu fixant une échéance J+30 qui ne peut être prolongée. Refus de lecture à l’échéance et purge physique horaire par le même code. Pas de soft-delete ni versioning Blob. Métadonnées JSON avec ETag/compare-and-swap ; conflit concurrent → 409, pas de perte silencieuse.
+Lien de dépôt aléatoire 256 bits, hash en métadonnées, secret dans le fragment puis dans un en-tête hors URL, validité 7 jours. Aucun endpoint candidat de lecture. Propriétaire du dossier fixé à la création depuis la session vérifiée ; jamais fourni par le navigateur. Décision irréversible retenu/non retenu fixant une échéance J+30 qui ne peut être prolongée. Refus de lecture à l’échéance et purge physique horaire par le même code. Pas de soft-delete ni versioning Blob. Métadonnées JSON avec ETag/compare-and-swap ; conflit concurrent → 409, pas de perte silencieuse.
 
 ### Options écartées et pourquoi
 
@@ -102,7 +102,7 @@ Un lien volé permet du dépôt parasite jusqu’à expiration/décision, sans l
 
 ### Trace (commit ou run)
 
-[Application](../../portelune/app.py), [stockage](../../portelune/storage.py), [purge](../../portelune/purge.py), [tests de parcours et rétention](../../tests/test_vault.py), [tests JWT signés](../../tests/test_auth.py). Résultats locaux réels ; intégration Blob/identité managée encore à prouver sur Azure.
+[Application](../../portelune/app.py), [stockage](../../portelune/storage.py), [purge](../../portelune/purge.py), [tests de parcours et rétention](../../tests/test_vault.py), [tests OAuth et sessions](../../tests/test_auth.py). Résultats locaux réels ; intégration Blob/identité managée encore à prouver sur Azure.
 
 ## 5. Décision libre
 
@@ -129,3 +129,9 @@ Le délai de détection de dérive peut atteindre 6 h, plus un éventuel retard 
 ### Trace (commit ou run)
 
 [Politique](../../scripts/check_plan.py), [tests des mutations dangereuses](../../tests/test_policy.py), [Terraform](../../terraform/main.tf), [opérations](../../.github/workflows/operations.yml), [registre des preuves](preuves.md). Le retrait d’E6 découle de la confirmation utilisateur du 09/12/2026 ; aucun résultat de détection d’attaque ni de notification n’est revendiqué.
+
+## Actualisation du choix d’authentification le 09/12/2026
+
+Option initiale Entra pour les agents : abandonnée après le run approuvé `48364350152` (Azure réussi, Graph HTTP 403). Option retenue sur instruction utilisateur : OAuth GitHub Device Authorization, application dédiée appartenant au groupe via cher0ku93, sans permission de dépôt ni secret client. L’API existante conserve le contrôle du propriétaire et ne fait pas confiance à une identité envoyée dans le JSON.
+
+L’inscription GitHub est réellement créée, mais ce fait ne prouve ni le parcours complet ni le déploiement. Le risque de phishing au code, la dépendance à GitHub et la capacité limitée du prototype sont documentés. Pour un service métier réel, préférer un parcours web standard et un fournisseur d’identité adapté après obtention des droits nécessaires.
