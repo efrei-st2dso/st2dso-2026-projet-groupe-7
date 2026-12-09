@@ -114,3 +114,14 @@ def test_release_rejects_esn_approval_and_initiation():
     env["GITHUB_ACTOR"] = "employee1"
     env["RELEASE_APPROVERS"] = '["employee1","contractor"]'
     assert check(env)
+
+
+def test_first_plan_with_no_or_empty_image_gets_only_the_preview():
+    from scripts.plan_image import PREFIX, select
+
+    assert select({}) == PREFIX + "0" * 64
+    assert select({"image": {"value": ""}}) == PREFIX + "0" * 64
+    real = PREFIX + "b" * 64
+    assert select({"image": {"value": real}}) == real
+    with pytest.raises(ValueError):
+        select({"image": {"value": "evil:latest"}})

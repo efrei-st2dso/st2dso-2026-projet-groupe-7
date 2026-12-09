@@ -161,11 +161,9 @@ jobs:
       - name: Plan with deployed digest (synthetic digest only for initial preview)
         run: |
           bash scripts/backend.sh
-          if terraform -chdir=terraform output -raw image >/tmp/deployed-image 2>/dev/null; then
-            export TF_VAR_image="$(cat /tmp/deployed-image)"
-          else
-            export TF_VAR_image="ghcr.io/${GITHUB_REPOSITORY}@sha256:$(printf '%064d' 0)"
-          fi
+          terraform -chdir=terraform output -json >/tmp/current-outputs.json
+          selected_image="$(python scripts/plan_image.py /tmp/current-outputs.json)"
+          export TF_VAR_image="$selected_image"
           terraform -chdir=terraform plan -input=false -out=/tmp/portelune.tfplan >/tmp/plan-log.txt
           terraform -chdir=terraform show -json /tmp/portelune.tfplan >/tmp/plan.json
           python scripts/check_plan.py /tmp/plan.json
