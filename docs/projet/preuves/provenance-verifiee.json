@@ -1,0 +1,13 @@
+{
+  "verified_at_utc": "2026-12-09T20:17:26.990611+00:00",
+  "verification": "GitHub CLI cryptographic attestation verification",
+  "result": "PASS",
+  "repository": "efrei-st2dso/st2dso-2026-projet-groupe-7",
+  "source_commit": "39d0f7949b7f664aeddcf05b8d4bd7b9b27906e3",
+  "source_ref": "refs/heads/main",
+  "signer_workflow": "efrei-st2dso/st2dso-2026-projet-groupe-7/.github/workflows/ci.yml",
+  "subject_image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:990e3780adc5fd7c5a1b1c1b3bc35b75d324864e14d359ee2b5bb8291b6c69aa",
+  "verified_attestations": 1,
+  "attestation_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/attestations/78852003",
+  "secrets_exported": false
+}

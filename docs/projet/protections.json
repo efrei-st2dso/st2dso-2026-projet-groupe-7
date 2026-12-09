@@ -1,5 +1,5 @@
 {
-  "verified_at": "2026-12-09T09:16:41.992732+00:00",
+  "verified_at": "2026-12-09T19:12:48.093484+00:00",
   "repository": "efrei-st2dso/st2dso-2026-projet-groupe-7",
   "effective_roles": {
     "fadao23": "admin",
@@ -14,7 +14,8 @@
     "required_checks": [
       "quality",
       "container-security",
-      "audit"
+      "audit",
+      "azure-plan"
     ],
     "enforced_for_administrators": true
   },
@@ -31,8 +32,10 @@
     ]
   },
   "course_repository_team_permissions_unchanged": true,
-  "deployment_performed": false,
-  "pull_request": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/pull/1",
+  "deployment_performed": true,
+  "deployment_run": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48380396947",
+  "deployment_initiator": "cher0ku93",
+  "deployment_approved_by": "ayms94",
   "requirements_in_scope": [
     "E1",
     "E2",

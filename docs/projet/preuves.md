@@ -1,69 +1,49 @@
 # Registre des preuves
 
-État actualisé le 9 décembre 2026 : **des runs CI réels et une connexion OIDC Azure en lecture sont observés ; aucun déploiement Azure de l’application n’a été effectué.** Ne pas confondre tests, image de PR et production.
+État : **Azure déployé, parcours API réel réussi et démonstration contrôlée E5 terminée.** Rapports datés, sans jeton, état Terraform ni plan intégral.
 
-## Contrôles locaux
+## Livraison et provenance
 
-`evidence/local/manifest.json` contient les heures UTC, versions, codes de retour et empreintes SHA-256 des fichiers contrôlés. Les sorties de tests, la couverture, les vérifications Terraform, Actionlint et les rapports d'audit y sont enregistrés lors des vérifications finales. Les scénarios Terraform utilisent un fournisseur mocké ; les tests JWT utilisent de vraies signatures RSA générées pour le test, pas le vrai tenant Entra.
+- Premier déploiement : [48380396947](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48380396947), initié par cher0ku93 et approuvé par ayms94. Le parcours OAuth/API a été enregistré sur cette version.
+- Commit du parcours : `da9f813a1be7ec327dba99ca91f9bede2ca7fc9b` ; image : `ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:fcb986d63e491e29f8dbd50ceb47431e1c1900b2d24c7445a44d113d5dc4fc63`.
+- [Attestation de cette image](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/attestations/78833563) ; [vérification cryptographique du dépôt, workflow et commit](preuves/provenance-demo-verifiee.json).
+- Restauration E5 : [48388401061](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061) ; commit `39d0f7949b7f664aeddcf05b8d4bd7b9b27906e3` ; image observée lors de la réconciliation `ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:990e3780adc5fd7c5a1b1c1b3bc35b75d324864e14d359ee2b5bb8291b6c69aa`. L’apply a réussi ; le contrôle immédiat a échoué en lisant l’ancienne révision prête. [La vérification indépendante après attente a réussi](preuves/revision-verifiee.json) ; le run historique reste rouge.
+- [Provenance cryptographique de l’image réconciliée](preuves/provenance-verifiee.json). Le correctif d’attente bornée est testé avec anciennes révisions, anciennes routes HTTP et erreurs de lecture transitoires ; il conserve toutes les comparaisons et refuse un mauvais digest ou une mauvaise version.
+- [État final filtré](preuves/etat-final.json), [SBOM](preuves/sbom-image.cdx.json), [scan daté de l’image](preuves/scan-image.json). Les rapports restent attachés à leur digest ; ne pas assimiler une ancienne image publiée à la version actuelle.
 
-Le rapport pip-audit du 08/12 a interrogé 24 dépendances et signalé zéro vulnérabilité connue. Ce résultat n'est ni un scan de conteneur ni une garantie future. Le scan Trivy initial a relevé AZU-0012 sur le réseau du stockage ; son exception proposée est ciblée, justifiée et expirante. Les rapports finaux doivent conserver la distinction entre résultat brut et résultat avec exception.
+## Exigences E1 à E5
 
-Les preuves locales sont ignorées par Git car les rapports peuvent contenir des chemins machine. Le dossier existe localement et est inclus dans la livraison de travail ; choisir les extraits utiles et vérifiés avant de les committer. Aucun secret, jeton, état Terraform ou plan intégral n'est nécessaire.
+| Exigence | Preuve et portée |
+|---|---|
+| E1 séparation | [Rôles et protections relus](protections.json) : quatre contrôles requis, revue indépendante, production main seulement, auto-approbation et bypass interdits ; ESN write et exclue de la production. La première livraison a réellement été approuvée par ayms94. |
+| E2 secrets | OIDC PLAN/DEPLOY et identité managée Blob réellement utilisés. Parcours Azure réussi sans clé de stockage ni secret client OAuth. Aucune lecture des valeurs de secrets dans l’observateur ARM. |
+| E3 provenance | Comparaison par le pipeline au premier déploiement, puis vérification indépendante après le contrôle trop précoce de restauration ; SBOM, attestations et signatures conservées. Chaque digest garde ses propres preuves. |
+| E4 vulnérabilités | Rescan réel du digest déployé réussi dans les runs d’exploitation. Runbook 72 h et scans toutes les six heures. Aucune crise critique réellement corrigée sous 72 h n’est inventée ; astreinte et notifications d’échec restent à confirmer. |
+| E5 prévention | Tests négatifs réels de la politique : blob public, HTTP, clé partagée, rôle excessif, image modifiable, inventaire et destruction. Le plan complet rafraîchi sous DEPLOY est contrôlé avant apply. Ce n’est pas une preuve d’un apply dangereux volontaire. |
+| E5 dérive | [Étiquette contrôlée](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388595889) → [détection en échec attendu](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48389852016) → [restauration approuvée](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061) → [contrôle sans écart](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48394453802). Rapports ci-dessous. |
 
-## Preuves distantes à compléter
+## Parcours fonctionnel et conservation
 
-| Exigence / contrôle | Preuve attendue | État |
-|---|---|---|
-| E1 séparation | Protection main, règles production, rôles salariés/ESN, refus d'auto-approbation et double intervention | Rôles attribués : Dooblax ESN ; Maxiiime78, ayms94, cher0ku93 salariés ; règles appliquées et relues ; PR n°1 approuvée par Maxiiime78 et fusionnée |
-| E2 OIDC | Run lecture réussi puis déploiement avec identités distinctes ; rôle runtime limité | Connexions OIDC plan et deploy prouvées ; rôle runtime et apply à tester |
-| E3 provenance | SHA commit, URL run, digest, SBOM image, attestation, version servie et digest de la révision | Image de main publiée et attestée après correction ; aucune révision Azure |
-| E4 <72 h | Publication advisory UTC → livraison corrigée UTC, astreinte week-end, scan de l'image déployée | Organisation et notification à confirmer |
-| E5 prévention | Run rouge sur mutation dangereuse puis correctif vert ; plan appliqué conforme | Tests de mutations dangereuses réussis en local et dans la CI ; plan Azure réel non exécuté |
-| E5 dérive | Modification de test autorisée puis détection refresh-only, sans correction à la main | À préparer avec le formateur, aucune dérive réelle revendiquée |
-| Service / rétention | Deux agents réels de test, candidat anonyme, Blob privé, exécution du job de purge | Tests locaux ; intégration Azure non exécutée |
-| Budget | Minutes cumulées des runs et coût Azure observé | Budget et consommation non disponibles |
+[Rapport HTTPS Azure et OAuth GitHub réel](preuves/parcours-api-azure.json) : treize étapes, document entièrement fictif, téléchargement avec empreinte identique ; accès anonyme et session révoquée refusés, dépôt fermé après décision. Une seule identité réelle a été utilisée dans ce rapport. L’isolation entre agents, la concurrence et les échéances sont aussi couvertes par les tests automatisés ; la répétition locale à deux identités ne doit pas être présentée comme deux connexions Azure réelles.
 
-## Ajouter une preuve
+L’échéance J+30 a été vérifiée. Le rapport ne prétend pas prouver trente jours écoulés ni une suppression physique après trente jours. L’état connu du job horaire est consigné dans l’état final ; distinguer un job configuré d’une exécution effectivement observée.
 
-Référencer un commit ou un run réel, sa date et ce qu'il démontre. Conserver un résultat rouge utile et le correctif correspondant. Pour une acceptation, donner la justification, le périmètre, un responsable et une échéance. Ne jamais remplir une URL de run, un SHA de commit ou une capture avec une valeur fictive.
+## Rapports E5 et limite de l’observation
 
-## Exécutions distantes observées le 9 décembre
+- [Injection sans modification de données](preuves/e5-injection.json).
+- [État initial sans écart](preuves/e5-etat-initial.json).
+- [Ressource et catégorie de champ détectées](preuves/e5-detection.json).
+- [Retour sans écart](preuves/e5-retour-conforme.json).
 
-- [PR de livraison n°1](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/pull/1) : approuvée par Maxiiime78 et fusionnée à `3924e6df7a3655582582aa23e7d1c2932bd067ac`.
-- [Premier run rouge](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48267146938) : variables Entra vides transmises à tort aux tests Terraform mockés. Corrigé en limitant les variables aux jobs Azure.
-- [Contrôles qualité verts après correction](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48267756815) : tests Python, audit des dépendances, Terraform et scan source.
-- [Audit OIDC Azure réussi](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48268549588) : groupe du projet en francecentral et environnement partagé lus ; aucune ressource applicative présente. Lecture de l’annuaire Entra refusée à l’identité de plan ; aucune inscription API ni identité d’agent inventée.
-- [Image Debian construite mais scan bloquant](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48268549743) : vulnérabilités HIGH de paquets système, dont plusieurs sans correctif. Corrigé par une base officielle Alpine, puis contrôles verts ; aucune nouvelle exception de CVE ajoutée.
-- [Protections relues](protections.json) : Dooblax write, salariés approbateurs, main avec revue et contrôles obligatoires, production réservée à main sans auto-approbation ni bypass. Les droits du dépôt de cours sont inchangés.
+L’observateur effectue des GET ARM sur les huit ressources gérées et compare les champs déclarés dans son rapport à l’état Terraform sauvegardé. Il ne demande pas les valeurs des secrets et ne prétend pas être un refresh-only complet du fournisseur. Les champs calculés du fournisseur, Queue et site statique inutilisés et les objets non suivis par cet inventaire ne sont pas couverts. La prévisualisation PR ne rafraîchit pas le fournisseur ; production conserve le plan complet rafraîchi et la politique sur le fichier appliqué.
 
+## Résultats rouges conservés et corrections
 
-## Retrait d’E6 confirmé le 09/12/2026
+- [Image Debian bloquée par des HIGH](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48268549743) : base officielle Alpine corrigée et recontrôlée, sans exception de CVE.
+- [Audit Entra protégé](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48364350152) : connexion DEPLOY Azure réussie, Graph HTTP 403. Option agents remplacée par GitHub OAuth avec autorisation utilisateur ; aucune permission Entra inventée.
+- [Premier contrôle d’exploitation](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48382857773) : image saine, refresh refusé avant résultat. Corrigé par observation ARM et séparation de la prévisualisation/du plan complet protégé, PR 10.
+- PR 11 : Azure renvoie `minReplicas:null` pour le défaut zéro. Normalisation ciblée avec test d’un vrai changement à 1 ; huit ressources ensuite observées sans écart. Ce cas n’est pas présenté comme une modification manuelle.
 
-Le groupe confirme que le formateur a retiré E6. Le périmètre évalué est E1–E5. Les règles de métriques Azure et le groupe d’action ont été retirés de Terraform ; les workflows et la barrière de livraison ne demandent plus de destinataire de notification. Aucun résultat de détection d’attaque ni de réception d’email n’est attendu. Les résultats des runs antérieurs restent des traces datées de la version qui les a exécutés.
+E6 a été retirée selon la confirmation du groupe le 9 décembre. Aucun résultat de détection d’attaque ni réception d’email n’est revendiqué. Budget réel et garantie d’astreinte restent non disponibles.
 
-Les contrôles d’accès, la purge, les scans de dépendances E4 et la détection de dérive E5 sont conservés.
-
-## Finalisation du 9 décembre : état constaté
-
-- [Contrôles verts avant fusion](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48276513845) : 40 tests Python de cette version, trois tests Terraform simulés, build et scan du conteneur.
-- [Première publication depuis main](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48340399088) : qualité et scan réussis, image publiée, attestation échouée car la connexion au registre avait été fermée. Correctif préparé dans la finalisation.
-- Image publiée : `ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:495a3bbe31bf2f0bbc501a1c529dd3a03cb6e36420de9676f9afc0b7da48e602`. Pull anonyme vérifié HTTP 200 ; aucun document dans l’image. Ce digest n’est pas présenté comme déployé.
-- Compte utilisateur connecté au tenant du projet : type Guest, aucun rôle d’annuaire dans la liste retournée, aucun objet applicatif possédé ; lecture globale des applications refusée HTTP 403. Aucun token ni adresse utilisateur exporté dans les preuves publiques. Cela ne démontre pas à lui seul les droits de l’identité de déploiement.
-- Tests locaux de la finalisation : 52 tests Python, couverture 95 %, trois tests JavaScript de session/changement de compte, trois scénarios Terraform simulés réussis. Audit npm : zéro vulnérabilité connue ; scan source réussi avec l’exception réseau déjà documentée. La validation Entra réelle et Azure restent à exécuter.
-
-## Résultats après revue et fusion de la finalisation
-
-- La PR n°7 a été approuvée par ayms94 et Maxiiime78 puis fusionnée à `d612641bd4f4b721ab1224118e2de46c9bd4e2e6`.
-- [Run main réussi](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48363208321) : qualité, scan, publication et attestation de l’image réussis. Image exacte : `sha256:f5868c76b4c3da221ef953e967e1e1cc8b4d1a4aedffe1e2fa2dc5c83c9b01d6` ; SBOM 64 composants ; zéro HIGH/CRITICAL dans le rapport daté. [Attestation](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/attestations/78795110). Les étapes plan et production ont été ignorées, pas exécutées avec succès.
-- [Audit DEPLOY approuvé](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48364350152), tentative 2 : connexion OIDC avec l’identité de déploiement réussie, groupe du projet et domaine réel de l’environnement partagé lus. `GET /applications` de Microsoft Graph refusé HTTP 403. [Résumé sans secret](entra-audit.json). Aucun apply ni création d’inscription ou de ressources par ce job.
-- Répétition locale réelle dans le navigateur : création sous demo-alice, dépôt du PDF fictif, visibilité de Document 1 pour Alice, zéro dossier pour demo-bob, décision, puis nouveau dépôt refusé HTTP 410. Cette répétition SQLite est explicitement locale et ne prouve pas une intégration Azure.
-
-## Variante OAuth GitHub (avant publication)
-
-Sur instruction utilisateur, l’authentification des agents est remplacée par GitHub OAuth Device Flow. L’application dédiée a réellement été créée sur cher0ku93, Device Flow et expiration activés, sans secret client. Les variables publiques PORTELUNE_OAUTH_CLIENT_ID et AGENT_GITHUB_IDS ont été enregistrées et relues. La création de cette inscription n’est pas une preuve de connexion d’agent.
-
-Validation locale de cette variante : 55 tests Python, couverture 95 %, trois tests JavaScript de session et quatre scénarios Terraform simulés. Le scan source HIGH/CRITICAL passe avec l’exception réseau déjà documentée. La source contient une description OpenAPI, et la politique Terraform refuse les comptes ESN/inconnus dans la configuration des agents. Les anciens scans et attestations restent attachés à leur version ; construire et scanner cette variante dans un nouveau run avant tout déploiement.
-
-Le test de connexion GitHub réelle a ensuite réussi : identité salariée vérifiée côté GitHub, session Portelune utilisée avec le client de test Flask et SQLite temporaire pour créer, déposer, télécharger, décider, fermer le dépôt et révoquer. [Rapport sans secret](oauth-verification.json). Il ne s’agit pas d’une intégration Azure.
-
-Le premier plan Azure réel a initialisé le backend distant puis refusé une image vide : Terraform output -raw peut réussir sans retourner d’image lors du premier démarrage. La sélection passe désormais par la sortie JSON et distingue absence d’image, digest déployé valide et état inattendu. Test de non-régression ajouté : 56 tests Python locaux réussis. L’image synthétique de prévisualisation ne peut pas être appliquée par le job de production, qui planifie avec le digest réellement construit.
+[Rapport qualité filtré](preuves/qualite-verifiee.json) : 71 tests Python, zéro échec/erreur, couverture du code applicatif 95,29 %, trois tests JavaScript et quatre scénarios Terraform simulés. Les rapports complets datés restent dans les artefacts du run.

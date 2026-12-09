@@ -20,11 +20,11 @@ Push direct : viole E1. Deux contrôles reposant sur le même compte : séparati
 
 ### Risque accepté
 
-Aucun délai de 72 h n’est prouvé sans astreinte et notifications testées. GitHub peut retarder un cron. Si aucun correctif n’existe, isoler le service ; cela réduit l’exposition mais ne doit pas être présenté comme une correction conforme à E4. Minutes disponibles et règles GitHub restent à confirmer : production bloquée.
+Aucun délai de 72 h n’est prouvé sans astreinte et notifications testées. GitHub peut retarder un cron. Si aucun correctif n’existe, isoler le service ; cela réduit l’exposition mais ne doit pas être présenté comme une correction conforme à E4. Les protections GitHub sont appliquées et une livraison indépendante est prouvée. Le budget et l’astreinte restent à confirmer ; le délai de 72 h n’est pas garanti par le seul cron.
 
 ### Trace (commit ou run)
 
-Implémentation locale : [.github/workflows/ci.yml](../../.github/workflows/ci.yml), [operations.yml](../../.github/workflows/operations.yml), [tests des barrières](../../tests/test_policy.py). La PR n°1 est approuvée et fusionnée ; contrôles CI réels référencés dans [preuves](preuves.md). Le déploiement et l’exploitation restent à vérifier.
+Implémentation locale : [.github/workflows/ci.yml](../../.github/workflows/ci.yml), [operations.yml](../../.github/workflows/operations.yml), [tests des barrières](../../tests/test_policy.py). La PR n°1 est approuvée et fusionnée ; contrôles CI réels référencés dans [preuves](preuves.md). Le déploiement, le parcours API et la démonstration E5 sont maintenant vérifiés ; voir le registre des preuves datées.
 
 ## 2. Accès du pipeline à la plateforme et secrets (E2)
 
@@ -46,11 +46,11 @@ Secret du service principal : rotation et divulgation possibles, contraire à E2
 
 ### Risque accepté
 
-Un job autorisé obtient des droits temporaires : la protection des workflows et de production reste indispensable. Image publique : code inspectable, accepté pour ce dépôt déjà public ; aucune donnée candidate dans l’image. Endpoint Blob public authentifié : exception réseau ciblée jusqu’au 11/12, à faire approuver, réservée aux données fictives. La gestion Entra des comptes agents a été abandonnée après un refus Graph réellement observé ; le pipeline Azure conserve Entra/OIDC. Les comptes GitHub salariés existaient et leurs identifiants ont été vérifiés.
+Un job autorisé obtient des droits temporaires : la protection des workflows et de production reste indispensable. Image publique : code inspectable, accepté pour ce dépôt déjà public ; aucune donnée candidate dans l’image. Endpoint Blob public authentifié : exception réseau documentée et incluse dans les PR revues, expirante au 11/12, réservée aux données fictives ; pas de validation client pour un usage réel. La gestion Entra des comptes agents a été abandonnée après un refus Graph réellement observé ; le pipeline Azure conserve Entra/OIDC. Les comptes GitHub salariés existaient et leurs identifiants ont été vérifiés.
 
 ### Trace (commit ou run)
 
-[AZURE.md](../../AZURE.md), [identité/stockage](../../terraform/main.tf), [OAuth et sessions](../../portelune/auth.py), [audit Azure en lecture](../../.github/workflows/access-audit.yml). Fournisseur Terraform validé localement. Connexions OIDC plan/deploy vérifiées ; rôle runtime et parcours OAuth réel encore à prouver. Aucun secret ou jeton exporté.
+[AZURE.md](../../AZURE.md), [identité/stockage](../../terraform/main.tf), [OAuth et sessions](../../portelune/auth.py), [audit Azure en lecture](../../.github/workflows/access-audit.yml). Fournisseur Terraform validé localement. Connexions OIDC plan/deploy vérifiées ; rôle runtime appliqué et parcours Blob/OAuth réel vérifié sur Azure. Aucun secret ou jeton exporté.
 
 ## 3. Preuve de ce qui tourne en production (E3)
 
@@ -72,11 +72,11 @@ Tag seul : peut être déplacé. Reconstruire après le scan : résultat potenti
 
 ### Risque accepté
 
-GitHub et ses runners constituent une racine de confiance. La base et les dépendances doivent être révisées via PR ; un digest ne garantit pas l’absence de CVE. Les preuves peuvent expirer après 30 jours : archiver les rapports choisis et leurs liens avant le rendu. Un digest et une SBOM de l’image publiée existent ; l’attestation initiale a échoué à cause de la déconnexion anticipée du registre. Le correctif est préparé. Aucune preuve de révision Azure n’est encore disponible.
+GitHub et ses runners constituent une racine de confiance. La base et les dépendances doivent être révisées via PR ; un digest ne garantit pas l’absence de CVE. Les preuves peuvent expirer après 30 jours : archiver les rapports choisis et leurs liens avant le rendu. La déconnexion anticipée du registre avait fait échouer l’attestation initiale. Elle a été corrigée : image attestée, signature vérifiée et comparaison de la révision Azure et de la version HTTP réellement exécutées. Les preuves restent attachées à leur version.
 
 ### Trace (commit ou run)
 
-[Dockerfile](../../Dockerfile), [workflow image et production](../../.github/workflows/ci.yml), [validation du digest](../../scripts/check_plan.py). Les hashes de sources et rapports locaux sont dans evidence/local/ ; ils ne sont pas une preuve E3 de production. Ajouter run, attestation, SBOM, digest et comparaison effective après livraison.
+[Dockerfile](../../Dockerfile), [workflow image et production](../../.github/workflows/ci.yml), [validation du digest](../../scripts/check_plan.py). Les hashes de sources et rapports locaux sont dans evidence/local/ ; ils ne sont pas une preuve E3 de production. Run, attestation, SBOM, digest et comparaison effective sont consignés dans le registre des preuves.
 
 ## 4. Décision libre
 
@@ -102,7 +102,7 @@ Un lien volé permet du dépôt parasite jusqu’à expiration/décision, sans l
 
 ### Trace (commit ou run)
 
-[Application](../../portelune/app.py), [stockage](../../portelune/storage.py), [purge](../../portelune/purge.py), [tests de parcours et rétention](../../tests/test_vault.py), [tests OAuth et sessions](../../tests/test_auth.py). Résultats locaux réels ; intégration Blob/identité managée encore à prouver sur Azure.
+[Application](../../portelune/app.py), [stockage](../../portelune/storage.py), [purge](../../portelune/purge.py), [tests de parcours et rétention](../../tests/test_vault.py), [tests OAuth et sessions](../../tests/test_auth.py). Résultats locaux réels ; intégration Blob/identité managée et parcours API réel prouvés sur Azure avec un PDF fictif ; aucun délai réel de trente jours écoulés revendiqué.
 
 ## 5. Décision libre
 
@@ -134,4 +134,4 @@ Le délai de détection de dérive peut atteindre 6 h, plus un éventuel retard 
 
 Option initiale Entra pour les agents : abandonnée après le run approuvé `48364350152` (Azure réussi, Graph HTTP 403). Option retenue sur instruction utilisateur : OAuth GitHub Device Authorization, application dédiée appartenant au groupe via cher0ku93, sans permission de dépôt ni secret client. L’API existante conserve le contrôle du propriétaire et ne fait pas confiance à une identité envoyée dans le JSON.
 
-L’inscription GitHub est réellement créée, mais ce fait ne prouve ni le parcours complet ni le déploiement. Le risque de phishing au code, la dépendance à GitHub et la capacité limitée du prototype sont documentés. Pour un service métier réel, préférer un parcours web standard et un fournisseur d’identité adapté après obtention des droits nécessaires.
+L’inscription GitHub, la connexion réelle et le parcours HTTPS Azure ont été vérifiés ; les rapports distinguent le premier parcours des livraisons ultérieures. Le risque de phishing au code, la dépendance à GitHub et la capacité limitée du prototype sont documentés. Pour un service métier réel, préférer un parcours web standard et un fournisseur d’identité adapté après obtention des droits nécessaires.

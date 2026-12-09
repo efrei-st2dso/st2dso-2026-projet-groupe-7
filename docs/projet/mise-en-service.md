@@ -2,7 +2,7 @@
 
 E6 retirée du sujet le 09/12/2026. Le déploiement ne dépend plus d’une adresse d’alerte ni de ressources Azure de notification.
 
-État au 9 décembre 2026 : **premier déploiement Azure vérifié** dans le run [48380396947](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48380396947), approuvé par ayms94. Le parcours OAuth et API HTTPS a également réussi avec un PDF fictif. Les étapes ci-dessous décrivent la procédure ; les contrôles d’exploitation et la démonstration E5 restent à finaliser. Ne jamais copier de token Azure, secret ou tfstate dans le dépôt ou une discussion.
+État au 9 décembre 2026 : **premier déploiement Azure vérifié** dans le run [48380396947](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48380396947), approuvé par ayms94. Le parcours OAuth et API HTTPS a également réussi avec un PDF fictif. Les contrôles d’exploitation et la démonstration E5 ont ensuite été vérifiés ; les étapes ci-dessous décrivent la procédure. Ne jamais copier de token Azure, secret ou tfstate dans le dépôt ou une discussion.
 
 ## 1. GitHub et séparation des personnes
 
@@ -77,6 +77,6 @@ La prévisualisation PR/main utilise donc `terraform plan -refresh=false` depuis
 
 En exploitation, le même observateur échoue en cas de différence ou d’erreur. Il ne s’agit plus d’un refresh-only Terraform complet : les champs calculés propres au fournisseur et les services Queue/site statique inutilisés sont hors périmètre. Le fournisseur reçoit aussi `features.storage.data_plane_available=false` pour éviter ses sondes héritées de ces deux services.
 
-**La production conserve son plan complet avec rafraîchissement**, sous l’identité DEPLOY après approbation indépendante ; sa politique est vérifiée sur le fichier binaire réellement appliqué. La détection et la restauration contrôlées E5 restent à exécuter après revue de cette adaptation. Aucun état, plan intégral ou journal brut n’est archivé.
+**La production conserve son plan complet avec rafraîchissement**, sous l’identité DEPLOY après approbation indépendante ; sa politique est vérifiée sur le fichier binaire réellement appliqué. La détection, la restauration approuvée et le retour sans écart ont ensuite été réellement exécutés ; voir le registre des preuves. Aucun état, plan intégral ou journal brut n’est archivé.
 
 Références : [lecture Container App avec ListSecrets](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.81.0/internal/services/containerapps/container_app_resource.go), [lecture Job avec ListSecrets](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.81.0/internal/services/containerapps/container_app_job_resource.go), [paramètre storage](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.81.0/internal/provider/features.go).

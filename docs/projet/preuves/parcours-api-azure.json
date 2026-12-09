@@ -1,0 +1,109 @@
+{
+  "recorded_at_utc": "2026-12-09T19:11:16.041668+00:00",
+  "scope": "Real HTTPS Azure deployment, real GitHub OAuth, synthetic document only",
+  "application_url": "https://projet-g7-portelune.wonderfulcliff-67725120.francecentral.azurecontainerapps.io",
+  "expected_commit": "da9f813a1be7ec327dba99ca91f9bede2ca7fc9b",
+  "served_version": {
+    "commit": "da9f813a1be7ec327dba99ca91f9bede2ca7fc9b",
+    "pipeline": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48380396947"
+  },
+  "openapi_version": "3.0.3",
+  "download_sha256_verified": "fd5d128943b421f3996e6bbcb4e1cf1f5a8417c1f2c5740d0948939c695fe593",
+  "retention_deadline_seconds_after_decision": 2592000,
+  "physical_purge_after_30_days_claimed": false,
+  "secrets_exported": false,
+  "events": [
+    {
+      "title": "Service Azure disponible",
+      "request": "GET /healthz",
+      "status": 200,
+      "elapsed_seconds": 12.84,
+      "time_utc": "2026-12-09T19:10:16.748415+00:00"
+    },
+    {
+      "title": "Version réellement servie",
+      "request": "GET /version",
+      "status": 200,
+      "elapsed_seconds": 12.96,
+      "time_utc": "2026-12-09T19:10:16.874574+00:00"
+    },
+    {
+      "title": "Contrat OpenAPI disponible",
+      "request": "GET /openapi.json",
+      "status": 200,
+      "elapsed_seconds": 13.09,
+      "time_utc": "2026-12-09T19:10:16.997426+00:00"
+    },
+    {
+      "title": "Accès agent sans session refusé",
+      "request": "GET /api/cases",
+      "status": 401,
+      "elapsed_seconds": 13.19,
+      "time_utc": "2026-12-09T19:10:17.096608+00:00"
+    },
+    {
+      "title": "Identité GitHub salariée vérifiée",
+      "request": "OAuth GitHub → session Portelune",
+      "status": 200,
+      "elapsed_seconds": 69.7,
+      "time_utc": "2026-12-09T19:11:13.614294+00:00"
+    },
+    {
+      "title": "Création du dossier par l’agent connecté",
+      "request": "POST /api/cases",
+      "status": 201,
+      "elapsed_seconds": 69.87,
+      "time_utc": "2026-12-09T19:11:13.779096+00:00"
+    },
+    {
+      "title": "Dépôt candidat du document fictif",
+      "request": "POST /api/deposits/{case_id}",
+      "status": 201,
+      "elapsed_seconds": 70.96,
+      "time_utc": "2026-12-09T19:11:14.872032+00:00"
+    },
+    {
+      "title": "Téléchargement autorisé par identité managée et Blob",
+      "request": "GET /api/cases/{case_id}/documents/{file_id}",
+      "status": 200,
+      "elapsed_seconds": 71.1,
+      "time_utc": "2026-12-09T19:11:15.014396+00:00"
+    },
+    {
+      "title": "Téléchargement anonyme refusé",
+      "request": "GET /api/cases/{case_id}/documents/{file_id}",
+      "status": 401,
+      "elapsed_seconds": 71.23,
+      "time_utc": "2026-12-09T19:11:15.138663+00:00"
+    },
+    {
+      "title": "Décision et échéance de conservation à J+30",
+      "request": "POST /api/cases/{case_id}/decision",
+      "status": 200,
+      "elapsed_seconds": 71.38,
+      "time_utc": "2026-12-09T19:11:15.286309+00:00"
+    },
+    {
+      "title": "Nouveau dépôt refusé après décision",
+      "request": "POST /api/deposits/{case_id}",
+      "status": 410,
+      "elapsed_seconds": 71.52,
+      "time_utc": "2026-12-09T19:11:15.428624+00:00"
+    },
+    {
+      "title": "Révocation de la session Portelune",
+      "request": "POST /auth/logout",
+      "status": 204,
+      "elapsed_seconds": 72.02,
+      "time_utc": "2026-12-09T19:11:15.926584+00:00"
+    },
+    {
+      "title": "Réutilisation de la session révoquée refusée",
+      "request": "GET /api/cases",
+      "status": 401,
+      "elapsed_seconds": 72.13,
+      "time_utc": "2026-12-09T19:11:16.041650+00:00"
+    }
+  ],
+  "all_checks_passed": true
+}

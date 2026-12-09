@@ -1,0 +1,75 @@
+{
+  "method": "ARM GET vs Terraform state; no provider refresh or secret-value request",
+  "drift": [],
+  "read_errors": [],
+  "checked_fields": {
+    "azurerm_container_app.vault": [
+      "containers",
+      "dapr_present",
+      "environment",
+      "http_scale",
+      "identities",
+      "identity_type",
+      "ingress",
+      "location",
+      "probes",
+      "registries_present",
+      "replicas",
+      "revision_mode",
+      "secrets_present",
+      "tags",
+      "traffic"
+    ],
+    "azurerm_container_app_job.purge": [
+      "containers",
+      "environment",
+      "identities",
+      "identity_type",
+      "location",
+      "registries_present",
+      "schedule",
+      "secrets_present",
+      "tags"
+    ],
+    "azurerm_role_assignment.blob": [
+      "principal_id",
+      "role_definition_id",
+      "scope"
+    ],
+    "azurerm_storage_account.vault": [
+      "account_replication_type",
+      "account_tier",
+      "allow_nested_items_to_be_public",
+      "blob_retention",
+      "default_to_oauth_authentication",
+      "https_traffic_only_enabled",
+      "location",
+      "min_tls_version",
+      "public_network_access_enabled",
+      "shared_access_key_enabled",
+      "tags"
+    ],
+    "azurerm_storage_container.auth": [
+      "access",
+      "metadata"
+    ],
+    "azurerm_storage_container.documents": [
+      "access",
+      "metadata"
+    ],
+    "azurerm_storage_container.metadata": [
+      "access",
+      "metadata"
+    ],
+    "azurerm_user_assigned_identity.app": [
+      "location",
+      "tags"
+    ]
+  },
+  "excluded": [
+    "computed provider-only metadata",
+    "secret values",
+    "Queue and static websites"
+  ],
+  "raw_state_or_values_exported": false
+}

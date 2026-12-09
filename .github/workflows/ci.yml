@@ -333,21 +333,10 @@ jobs:
       - name: Check deployed revision and public version
         env:
           EXPECTED_IMAGE: ${{ needs.image.outputs.image }}
-        run: |
-          set -euo pipefail
-          revision="$(az containerapp show -g "$TF_VAR_resource_group_name" -n projet-g7-portelune --query 'properties.latestReadyRevisionName' -o tsv)"
-          test -n "$revision"
-          az containerapp revision show -g "$TF_VAR_resource_group_name" -n projet-g7-portelune --revision "$revision" --query '{name:name,active:properties.active,image:properties.template.containers[0].image}' -o json >evidence/running-revision.json
-          actual="$(python -c 'import json; r=json.load(open("evidence/running-revision.json")); assert r["active"] is True; print(r["image"])')"
-          test "$actual" = "$EXPECTED_IMAGE"
-          url="$(terraform -chdir=terraform output -raw application_url)"
-          curl --retry 8 --retry-all-errors --retry-delay 10 --fail --silent --show-error "$url/healthz"
-          curl --fail --silent --show-error "$url/version" >evidence/running-version.json
-          python -c 'import json,os; assert json.load(open("evidence/running-version.json"))["commit"] == os.environ["GITHUB_SHA"]'
-          printf '%s\n' "$actual" >evidence/running-image.txt
+        run: python -m scripts.verify_deployment
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: production-${{ github.sha }}
+          name: production-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: evidence/
           retention-days: 30

@@ -1,0 +1,21 @@
+{
+  "verified_at_utc": "2026-12-09T20:15:48.874023+00:00",
+  "method": "Read-only Azure inspection and HTTPS, using the bounded verification correction locally; no apply",
+  "observed_revision": {
+    "active": true,
+    "image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:990e3780adc5fd7c5a1b1c1b3bc35b75d324864e14d359ee2b5bb8291b6c69aa",
+    "name": "projet-g7-portelune--0000001"
+  },
+  "observed_public_version": {
+    "commit": "39d0f7949b7f664aeddcf05b8d4bd7b9b27906e3",
+    "pipeline": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061"
+  },
+  "timing": {
+    "verified": true,
+    "attempts": 4,
+    "elapsed_seconds": 58.29
+  },
+  "verifier_sha256": "97b74d56e00fc355b289741516bb4ac557b76139ee7d08bd26830fdf86f20a50",
+  "verified": true,
+  "secrets_exported": false
+}
