@@ -1,6 +1,7 @@
 """Summarize known Terraform error categories without exporting raw provider logs."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -27,6 +28,9 @@ def summarize(log):
             if marker in lowered
         ],
         "raw_log_exported": False,
+        "azure_actions": sorted(
+            set(re.findall(r"Microsoft\.[A-Za-z0-9._/-]+/(?:action|read|write|delete)\b", log))
+        ),
     }
 
 

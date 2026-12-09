@@ -116,7 +116,7 @@ Contrôles manuels et portail ; scan statique IaC seul ; contrôle du plan réel
 
 ### Choix
 
-Terraform réutilise le groupe attribué et l’environnement partagé ; Standard LRS, 0 à 2 réplicas, pas de VM/Premium. La politique bloque un inventaire inattendu, un mauvais groupe, un blob public, HTTP, une clé partagée, un rôle excessif, une image modifiable ou une destruction. Refresh-only toutes les 6 h, échec si dérive ou erreur, jamais apply automatique. Les groupes d’action et règles de métriques Azure ont été retirés du code ; aucune adresse de notification n’est nécessaire au déploiement. Les contrôles E4 sur les dépendances et les échecs de workflows E5 sont conservés.
+Terraform réutilise le groupe attribué et l’environnement partagé ; Standard LRS, 0 à 2 réplicas, pas de VM/Premium. La politique bloque un inventaire inattendu, un mauvais groupe, un blob public, HTTP, une clé partagée, un rôle excessif, une image modifiable ou une destruction. Observation des réglages ARM gérés toutes les 6 h comparée à l’état Terraform, échec si écart ou erreur, jamais apply automatique. La prévisualisation PR utilise l’état sauvegardé ; le plan complet rafraîchi reste sous approbation production car le fournisseur exige ListSecrets, absent des droits PLAN. Les groupes d’action et règles de métriques Azure ont été retirés du code ; aucune adresse de notification n’est nécessaire au déploiement. Les contrôles E4 sur les dépendances et les échecs de workflows E5 sont conservés.
 
 ### Options écartées et pourquoi
 

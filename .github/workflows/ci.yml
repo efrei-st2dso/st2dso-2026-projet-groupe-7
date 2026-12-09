@@ -158,24 +158,34 @@ jobs:
         with:
           terraform_version: 1.17.3
           terraform_wrapper: false
-      - name: Plan with deployed digest (synthetic digest only for initial preview)
+      - name: Observe live ARM settings and preview saved state (DEPLOY performs full refresh)
         run: |
+          set -euo pipefail
           bash scripts/backend.sh
+          mkdir -p evidence
+          terraform -chdir=terraform show -json >/tmp/deployed-state.json
+          set +e
+          python -m scripts.observe_arm /tmp/deployed-state.json --allow-empty >evidence/arm-observation.json
+          observation_status=$?
+          set -e
+          cat evidence/arm-observation.json
+          # A drift report informs the reviewed reconciliation; read errors never pass.
+          test "$observation_status" = 0 || test "$observation_status" = 2
           terraform -chdir=terraform output -json >/tmp/current-outputs.json
           selected_image="$(python scripts/plan_image.py /tmp/current-outputs.json)"
           export TF_VAR_image="$selected_image"
-          if ! terraform -chdir=terraform plan -input=false -out=/tmp/portelune.tfplan >/tmp/plan-log.txt 2>&1; then
+          # PLAN lacks ListSecrets. This is a preview, never the plan applied in production.
+          if ! terraform -chdir=terraform plan -refresh=false -input=false -out=/tmp/portelune.tfplan >/tmp/plan-log.txt 2>&1; then
             python scripts/terraform_error.py /tmp/plan-log.txt
             exit 1
           fi
           terraform -chdir=terraform show -json /tmp/portelune.tfplan >/tmp/plan.json
           python scripts/check_plan.py /tmp/plan.json
-          mkdir -p evidence
           python scripts/plan_summary.py /tmp/plan.json >evidence/plan-summary.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: plan-${{ github.sha }}
-          path: evidence/plan-summary.json
+          path: evidence/
           retention-days: 30
 
   image:
