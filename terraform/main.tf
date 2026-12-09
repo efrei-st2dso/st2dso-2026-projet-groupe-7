@@ -11,6 +11,7 @@ locals {
     MANAGED_IDENTITY_CLIENT_ID = azurerm_user_assigned_identity.app.client_id
     ENTRA_TENANT_ID            = var.entra_tenant_id
     ENTRA_AUDIENCE             = var.entra_audience
+    ENTRA_CLIENT_ID            = var.entra_audience
     AGENT_OBJECT_IDS           = join(",", var.agent_object_ids)
   }
 }

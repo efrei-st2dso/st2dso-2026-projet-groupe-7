@@ -24,7 +24,7 @@ Aucun délai de 72 h n’est prouvé sans astreinte et notifications testées. G
 
 ### Trace (commit ou run)
 
-Implémentation locale : [.github/workflows/ci.yml](../../.github/workflows/ci.yml), [operations.yml](../../.github/workflows/operations.yml), [tests des barrières](../../tests/test_policy.py). Aucun commit ou run de cette implémentation publié. Ajouter les liens réels après revue ; voir [preuves](preuves.md).
+Implémentation locale : [.github/workflows/ci.yml](../../.github/workflows/ci.yml), [operations.yml](../../.github/workflows/operations.yml), [tests des barrières](../../tests/test_policy.py). La PR n°1 est approuvée et fusionnée ; contrôles CI réels référencés dans [preuves](preuves.md). Le déploiement et l’exploitation restent à vérifier.
 
 ## 2. Accès du pipeline à la plateforme et secrets (E2)
 
@@ -38,7 +38,7 @@ Service principal avec secret ; identifiants Azure d’un développeur ; OIDC f�
 
 ### Choix
 
-OIDC natif fourni : identité plan sur PR/main, identité deploy uniquement avec environment: production. ARM_USE_OIDC et backend Azure AD sans clé. Identité managée runtime avec Storage Blob Data Contributor limité au compte de stockage. Pas de Key Vault artificiel : aucun secret applicatif n’est nécessaire. GHCR public pour l’image contenant uniquement code et dépendances ; pull anonyme vérifié avant apply. L’authentification des agents repose sur Entra, signature JWT et liste d’identifiants objets, pas sur un en-tête d’identité déclaratif.
+OIDC natif fourni : identité plan sur PR/main, identité deploy uniquement avec environment: production. ARM_USE_OIDC et backend Azure AD sans clé. Identité managée runtime avec Storage Blob Data Contributor limité au compte de stockage. Pas de Key Vault artificiel : aucun secret applicatif n’est nécessaire. GHCR public pour l’image contenant uniquement code et dépendances ; pull anonyme vérifié avant apply. L’authentification des agents repose sur Entra, signature JWT et liste d’identifiants objets, pas sur un en-tête d’identité déclaratif. Le navigateur utilise MSAL officiel avec PKCE et cache en mémoire, sans secret client.
 
 ### Options écartées et pourquoi
 
@@ -72,7 +72,7 @@ Tag seul : peut être déplacé. Reconstruire après le scan : résultat potenti
 
 ### Risque accepté
 
-GitHub et ses runners constituent une racine de confiance. La base et les dépendances doivent être révisées via PR ; un digest ne garantit pas l’absence de CVE. Les preuves peuvent expirer après 30 jours : archiver les rapports choisis et leurs liens avant le rendu. Aucun digest de production, SBOM d’image ni attestation n’existe encore pour cette implémentation.
+GitHub et ses runners constituent une racine de confiance. La base et les dépendances doivent être révisées via PR ; un digest ne garantit pas l’absence de CVE. Les preuves peuvent expirer après 30 jours : archiver les rapports choisis et leurs liens avant le rendu. Un digest et une SBOM de l’image publiée existent ; l’attestation initiale a échoué à cause de la déconnexion anticipée du registre. Le correctif est préparé. Aucune preuve de révision Azure n’est encore disponible.
 
 ### Trace (commit ou run)
 

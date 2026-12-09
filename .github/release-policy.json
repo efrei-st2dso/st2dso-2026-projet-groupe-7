@@ -13,7 +13,7 @@
   "esn_login": "Dooblax",
   "ci_minutes_budget": null,
   "verified_at": "2026-12-09T09:16:41.992732+00:00",
-  "status": "GitHub protections verified; Entra agent configuration and independent PR approval pending; no deployment",
+  "status": "PR 1 independently approved and merged; image published; Entra registration and deployment identity audit pending",
   "roles_assigned_on": "2026-12-08",
   "assignment_basis": "Choix du scénario autorisé par Ilyès ; ne décrit pas les employeurs réels.",
   "protection_evidence": "docs/projet/protections.json",
@@ -29,5 +29,10 @@
       "confirmed_on": "2026-12-09",
       "basis": "Retrait par le formateur confirmé par Ilyès dans le chat."
     }
+  },
+  "initial_delivery": {
+    "pull_request": 1,
+    "approved_by": "Maxiiime78",
+    "merge_commit": "3924e6df7a3655582582aa23e7d1c2932bd067ac"
   }
 }

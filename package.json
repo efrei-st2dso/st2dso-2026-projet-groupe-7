@@ -1,0 +1,8 @@
+{
+  "name": "portelune-browser-auth",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@azure/msal-browser": "5.31.1"
+  }
+}

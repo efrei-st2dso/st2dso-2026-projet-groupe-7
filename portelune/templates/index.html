@@ -3,10 +3,18 @@
 <title>Portelune · Coffre de documents</title><link rel="stylesheet" href="/static/style.css">
 <main><p class="eyebrow">PORTELUNE / ESPACE AGENT</p><h1>Les dossiers,<br>en confiance.</h1>
 <p>Documents de test uniquement. Chaque agent accède à ses propres dossiers.</p>
-<label>Jeton d’accès Entra ID <input id="access" type="password" autocomplete="off"></label>
-<p class="hint">Jeton délégué avec le scope access_as_agent. Conservé uniquement en mémoire.</p>
+{% if synthetic %}
+<label>Identité fictive locale <input id="access" type="password" autocomplete="off"></label>
+<p class="hint">Démonstration locale uniquement : demo-alice ou demo-bob.</p>
+{% else %}
+<button id="signin">Se connecter avec Microsoft</button>
+<button id="signout" hidden>Se déconnecter</button>
+<p id="identity" class="hint">Connectez-vous avec un compte agent autorisé.</p>
+{% endif %}
 <button id="refresh">Ouvrir mes dossiers</button> <button id="create">Créer une demande</button>
 <p id="status" role="status"></p><a id="deposit-link" hidden>Lien à transmettre au candidat</a>
 <section id="cases" aria-label="Mes dossiers"></section>
 <footer>Liens de dépôt : 7 jours · Suppression après décision : 30 jours</footer></main>
+<script src="/static/vendor/msal-browser.min.js" defer></script>
+<script src="/static/agent-auth.js" defer></script>
 <script src="/static/agent.js" defer></script></html>

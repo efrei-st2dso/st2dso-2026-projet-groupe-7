@@ -46,6 +46,7 @@ def create_app(config=None, store=None, verifier=None, clock=time.time):
                 "MANAGED_IDENTITY_CLIENT_ID",
                 "ENTRA_TENANT_ID",
                 "ENTRA_AUDIENCE",
+                "ENTRA_CLIENT_ID",
                 "AGENT_OBJECT_IDS",
             ]
         ):
@@ -104,10 +105,19 @@ def create_app(config=None, store=None, verifier=None, clock=time.time):
                 "Referrer-Policy": "no-referrer",
                 "X-Frame-Options": "DENY",
                 "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; "
-                "base-uri 'none'; form-action 'self'",
+                "base-uri 'none'; form-action 'self'; "
+                "connect-src 'self' https://login.microsoftonline.com; "
+                "frame-src 'self' https://login.microsoftonline.com",
                 "Strict-Transport-Security": "max-age=31536000",
             }
         )
+        if request.path == "/auth/callback":
+            # MSAL's same-origin bridge may run in its own silent iframe.
+            response.headers["X-Frame-Options"] = "SAMEORIGIN"
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; script-src 'self'; frame-ancestors 'self'; "
+                "base-uri 'none'; form-action 'none'"
+            )
         return response
 
     @app.errorhandler(HTTPException)
@@ -120,7 +130,22 @@ def create_app(config=None, store=None, verifier=None, clock=time.time):
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        return render_template("index.html", synthetic=app.config["TESTING"])
+
+    @app.get("/auth/config")
+    def auth_config():
+        if not app.config["PRODUCTION"]:
+            return jsonify(mode="synthetic-local")
+        return jsonify(
+            mode="entra",
+            clientId=os.environ["ENTRA_CLIENT_ID"],
+            authority=f"https://login.microsoftonline.com/{os.environ['ENTRA_TENANT_ID']}",
+            scope=f"api://{os.environ['ENTRA_AUDIENCE']}/access_as_agent",
+        )
+
+    @app.get("/auth/callback")
+    def auth_callback():
+        return render_template("auth-callback.html")
 
     @app.get("/deposit/<uuid:case_id>")
     def deposit_page(case_id):

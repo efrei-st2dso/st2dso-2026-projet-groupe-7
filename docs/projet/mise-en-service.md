@@ -24,7 +24,7 @@ Les variables Azure déjà annoncées par le formateur sont documentées dans `A
 
 | Variable supplémentaire | Valeur à obtenir / vérifier |
 |---|---|
-| `ENTRA_AUDIENCE` | Audience exacte de l'API Portelune, issue de l'inscription Entra autorisée |
+| `ENTRA_AUDIENCE` | Client ID UUID de l’API Entra v2, également utilisé par la SPA ; scope `api://CLIENT_ID/access_as_agent` |
 | `AGENT_OBJECT_IDS` | Tableau JSON des identifiants objets des agents de test autorisés, ex. format `["UUID"]` sans inventer les UUID |
 | `ESN_LOGIN` | Fixé à `Dooblax` dans le workflow |
 | `RELEASE_APPROVERS` | Fixé à `["Maxiiime78","ayms94","cher0ku93"]` dans le workflow ; configurer ces mêmes comptes dans `production` |
@@ -36,7 +36,9 @@ Les variables Azure déjà annoncées par le formateur sont documentées dans `A
 
 Les identités du pipeline ne sont pas les comptes des agents de l'application. Le groupe doit provisionner ou configurer l’authentification et les comptes de test. L’implémentation actuelle utilise une inscription API Entra, des jetons v2 et le scope délégué `access_as_agent`. Vérifier les droits de l’identité de déploiement avant de conclure qu’un administrateur Entra est nécessaire : le refus observé jusqu’ici concerne uniquement l’identité de plan. Si les droits d’annuaire requis ne sont pas disponibles, demander une délégation adaptée ou choisir un mécanisme d’authentification compatible avec le périmètre autorisé. L'application vérifie signature RS256, émetteur, audience, tenant, temps et identifiant objet. Aucun endpoint ne fait confiance à un simple `X-MS-CLIENT-PRINCIPAL-ID`.
 
-L'interface de démo accepte un jeton d'accès court dans un champ masqué ; ne jamais le publier, le journaliser ou le déposer comme preuve. Il reste dans la page, sans stockage navigateur persistant. Le parcours de connexion interactif et la validation fonctionnelle avec le vrai tenant restent à réaliser. Ne pas utiliser les identités factices de la démo locale en production.
+L’interface de production utilise le bouton « Se connecter avec Microsoft », via MSAL Browser officiel 5.31.1 servi depuis l’application et verrouillé par version, intégrité npm et empreintes des fichiers. Le flux est une autorisation par code avec PKCE, sans secret client ; les jetons restent en mémoire. Le callback `/auth/callback` contient uniquement le pont Microsoft. Le champ d’identité fictive n’existe que dans la démo locale. Le parcours avec le vrai tenant reste à vérifier avant de le déclarer fonctionnel.
+
+Après revue et fusion de la finalisation, lancer **Entra project registration** sur main, opération `audit`. Un autre salarié doit approuver ce job de production. Il utilise `AZURE_CLIENT_ID_DEPLOY`, lit le groupe et le domaine réel de l’environnement partagé, puis vérifie l’accès Microsoft Graph. Si les droits sont suffisants, lancer `configure` après approbation : inscription mono-tenant, jetons v2, scope délégué `access_as_agent`, callback HTTPS exact du projet, aucune clé ni mot de passe. Le script refuse les callbacks hors projet et les remplacements de configurations existantes inattendues. Il ne modifie aucun droit d’annuaire. Renseigner `ENTRA_AUDIENCE` avec le client ID UUID obtenu ; la SPA et l’API utilisent cette inscription unique. Le refus de lecture Graph du compte invité a été constaté ; les droits de déploiement restent à mesurer par ce workflow.
 
 ## 4. Première exécution et registre
 
