@@ -152,7 +152,7 @@ jobs:
           RELEASE_APPROVERS: '["Maxiiime78","ayms94","cher0ku93"]'
           PROTECTIONS_VERIFIED: ${{ vars.PROTECTIONS_VERIFIED }}
         run: python scripts/check_release.py
-      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID_PLAN }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -303,7 +303,7 @@ jobs:
         run: python scripts/check_release.py --deploy
       - name: Verify anonymous pull (no production registry password)
         run: docker manifest inspect "$TF_VAR_image" >/dev/null
-      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID_DEPLOY }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
