@@ -8,7 +8,7 @@ Périmètre évalué : E1–E5 ; E6 retirée selon la confirmation du groupe le 
 
 | Temps | Écran et démonstration |
 |---|---|
-| 0:00–0:35 | Agent A crée un dossier et obtient le lien de dépôt ; ne pas montrer le jeton Entra |
+| 0:00–0:35 | Agent A crée un dossier et obtient le lien de dépôt ; montrer la connexion GitHub ; ne pas montrer la session Portelune |
 | 0:35–1:05 | Candidat ouvre le lien sans compte et dépose un PDF marqué « DOCUMENT FICTIF » |
 | 1:05–1:40 | Agent A télécharge ; agent B ne voit pas le dossier et reçoit 404 en accès direct |
 | 1:40–2:10 | Décision retenu/non retenu ; dépôt fermé ; montrer le test de rétention avec horloge simulée en précisant que ce n'est pas 30 jours écoulés en production |

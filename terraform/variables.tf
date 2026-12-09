@@ -27,24 +27,17 @@ variable "image" {
     error_message = "Image GHCR du dépôt identifiée par digest SHA-256 obligatoire."
   }
 }
-variable "entra_tenant_id" {
+variable "github_oauth_client_id" {
   type = string
   validation {
-    condition     = can(regex("^[a-fA-F0-9-]{36}$", var.entra_tenant_id))
-    error_message = "Identifiant du tenant Entra obligatoire."
+    condition     = can(regex("^[A-Za-z0-9_.-]{10,100}$", var.github_oauth_client_id))
+    error_message = "Client ID public de l’application OAuth GitHub enregistrée obligatoire."
   }
 }
-variable "entra_audience" {
-  type = string
+variable "agent_github_ids" {
+  type = list(number)
   validation {
-    condition     = can(regex("^[a-fA-F0-9-]{36}$", var.entra_audience))
-    error_message = "Client ID UUID de l’API Entra v2 enregistrée obligatoire."
-  }
-}
-variable "agent_object_ids" {
-  type = list(string)
-  validation {
-    condition     = length(var.agent_object_ids) > 0 && alltrue([for id in var.agent_object_ids : can(regex("^[a-fA-F0-9-]{36}$", id))])
-    error_message = "Fournir au moins un identifiant objet d'agent autorisé."
+    condition     = length(distinct(var.agent_github_ids)) >= 2 && alltrue([for id in var.agent_github_ids : contains([104194626, 124362575, 134039655], id)])
+    error_message = "Au moins deux salariés du groupe ; l’identité ESN et les inconnus sont exclus."
   }
 }

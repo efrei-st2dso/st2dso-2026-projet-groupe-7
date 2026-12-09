@@ -9,6 +9,7 @@ EXPECTED = {
     "azurerm_storage_account.vault",
     "azurerm_storage_container.metadata",
     "azurerm_storage_container.documents",
+    "azurerm_storage_container.auth",
     "azurerm_user_assigned_identity.app",
     "azurerm_role_assignment.blob",
     "azurerm_container_app.vault",
@@ -72,6 +73,29 @@ def evaluate(plan):
                     env = {v["name"]: v.get("value") for v in container.get("env", [])}
                     if env.get("PORTELUNE_ENV") != "production":
                         errors.append(f"{address}: production mode required")
+                    if not re.fullmatch(
+                        r"[A-Za-z0-9_.-]{10,100}", env.get("GITHUB_OAUTH_CLIENT_ID", "")
+                    ):
+                        errors.append(f"{address}: registered GitHub OAuth client required")
+                    try:
+                        agents = json.loads(env.get("GITHUB_AGENT_IDS", "null"))
+                        if (
+                            not isinstance(agents, list)
+                            or len(set(agents)) < 2
+                            or any(
+                                type(agent) is not int
+                                or agent not in {104194626, 124362575, 134039655}
+                                for agent in agents
+                            )
+                        ):
+                            errors.append(f"{address}: employee agent list required; ESN excluded")
+                    except (ValueError, TypeError):
+                        errors.append(f"{address}: invalid agent list")
+                    if env.get("PUBLIC_ORIGIN") != (
+                        "https://projet-g7-portelune."
+                        "wonderfulcliff-67725120.francecentral.azurecontainerapps.io"
+                    ):
+                        errors.append(f"{address}: unexpected public origin")
             if kind == "azurerm_container_app":
                 ingress = after.get("ingress", [])
                 if len(ingress) != 1 or ingress[0].get("allow_insecure_connections") is not False:

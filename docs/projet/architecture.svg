@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1040" viewBox="0 0 1200 1040" role="img" aria-labelledby="title desc">
-<title id="title">Architecture cible de Portelune</title><desc id="desc">Application Container Apps, Blob privé par identité managée, agents Entra et candidats par lien de dépôt. Chaîne GitHub avec séparation des approbations. Architecture non encore déployée.</desc>
+<title id="title">Architecture cible de Portelune</title><desc id="desc">Application Container Apps, Blob privé par identité managée, agents GitHub OAuth et candidats par lien de dépôt. Chaîne GitHub avec séparation des approbations. Architecture non encore déployée.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#245f53"/></marker>
 <style>text{font-family:Arial,sans-serif;fill:#173c36}.title{font-size:36px;font-weight:700}.sub{font-size:17px;fill:#526c64}.head{font-size:20px;font-weight:700}.body{font-size:16px}.label{font-size:14px;fill:#38665a}.box{fill:#fff;stroke:#9bb6a8;stroke-width:1.5}.line{fill:none;stroke:#245f53;stroke-width:2;marker-end:url(#arrow)}</style></defs>
 <rect width="1200" height="1040" fill="#f2f5ef"/>
@@ -8,14 +8,14 @@
 <rect x="390" y="300" width="790" height="420" rx="20" fill="#e4eee6" stroke="#9bb6a8" stroke-dasharray="6 5"/>
 <text class="label" x="410" y="704">Azure : ressources du groupe 7 / environnement Container Apps partagé</text>
 <rect class="box" x="60" y="160" width="260" height="100" rx="12"/>
-<text class="head" x="80" y="195">Agent propriétaire</text><text class="body" x="80" y="225">Créer · consulter · décider</text><text class="body" x="80" y="247">Jeton Entra + scope + oid</text>
+<text class="head" x="80" y="195">Agent propriétaire</text><text class="body" x="80" y="225">Créer · consulter · décider</text><text class="body" x="80" y="247">Session courte / identité GitHub</text>
 <rect class="box" x="470" y="160" width="260" height="100" rx="12"/>
 <text class="head" x="490" y="195">Candidat sans compte</text><text class="body" x="490" y="225">Lien temporaire de dépôt</text><text class="body" x="490" y="247">Aucune lecture de document</text>
 <rect class="box" x="880" y="160" width="260" height="100" rx="12"/>
-<text class="head" x="900" y="195">Microsoft Entra ID</text><text class="body" x="900" y="225">Jetons signés / clés JWKS</text><text class="body" x="900" y="247">Inscription API à confirmer</text>
-<path class="line" d="M190 260V425H470"/><text class="label" x="80" y="355">HTTPS / JWT signé</text><text class="label" x="80" y="377">Contrôle propriétaire</text>
+<text class="head" x="900" y="195">GitHub OAuth</text><text class="body" x="900" y="225">Device Flow / identité numérique</text><text class="body" x="900" y="247">Aucun scope dépôt / aucun secret</text>
+<path class="line" d="M190 260V425H470"/><text class="label" x="80" y="355">HTTPS / session opaque</text><text class="label" x="80" y="377">Contrôle propriétaire</text>
 <path class="line" d="M600 260V350"/><text class="label" x="610" y="285">HTTPS / token dépôt</text>
-<path class="line" d="M1010 260V282H760V370H730"/><text class="label" x="792" y="277">Vérification JWT / JWKS</text>
+<path class="line" d="M1010 260V282H760V370H730"/><text class="label" x="792" y="277">Identité numérique vérifiée</text>
 <rect x="470" y="350" width="260" height="150" rx="12" fill="#174d41"/>
 <text x="490" y="390" style="font:700 21px Arial;fill:white">Container App / API</text>
 <text x="490" y="420" style="font:16px Arial;fill:white">Flask · Gunicorn · sans root</text>

@@ -30,7 +30,7 @@ terraform -chdir=terraform test
 
 La démonstration locale écoute uniquement sur `http://127.0.0.1:8000`, utilise des données temporaires et les identités fictives `demo-alice` et `demo-bob`. Ne pas y déposer de vrais documents. Le stockage est effacé à l'arrêt. Ce mode est exclu de l'image de production et refusé si `PORTELUNE_ENV=production`.
 
-En production, l'agent utilise un jeton Entra délégué, limité au scope `access_as_agent` et vérifié par signature, émetteur, audience, expiration et identifiant objet autorisé. L’interface propose la connexion Microsoft avec MSAL Browser officiel, autorisation par code avec PKCE et cache en mémoire. Aucun mot de passe n’est traité par Portelune. L’inscription Entra et le parcours réel restent à valider sur le tenant du projet.
+Les agents utilisent GitHub OAuth Device Flow, puis une session Portelune d’une heure gardée en mémoire. L’API vérifie les identifiants numériques des salariés ; l’ESN est exclue. Les jetons GitHub ne sont ni transmis au navigateur ni persistés. Entra continue d’authentifier les identités Azure du pipeline : ses droits d’annuaire ne sont plus un prérequis métier. Voir [l’API et ses contrôles](docs/projet/api.md), et sa description OpenAPI `/openapi.json`.
 
 ## Parcours
 
@@ -51,10 +51,10 @@ En production, l'agent utilise un jeton Entra délégué, limité au scope `acce
 
 Les builds et les scans d'image s'exécutent sur les runners GitHub, avec publication dans GHCR. Aucun moteur Docker local ni modification du MDM n'est nécessaire. Terraform réutilise `cae-st2dso-partage` et ne crée des ressources que dans le groupe attribué. Aucun `terraform apply` local.
 
-## Finalisation Entra et publication
+## État de la livraison et choix OAuth
 
-La PR n°1 a été approuvée par Maxiiime78 puis fusionnée le 09/12/2026. L’image du commit `3924e6df7a3655582582aa23e7d1c2932bd067ac` a été publiée et son téléchargement anonyme vérifié. Le run a échoué ensuite sur l’attestation : la session du registre était fermée trop tôt. Le correctif conserve la connexion jusqu’à l’attestation. Cela ne constitue pas un déploiement Azure.
+Les PR n°1 et n°7 ont été approuvées et fusionnées. Le run `48363208321` a réellement construit, scanné, publié et attesté l’image de la version Entra. Son digest et sa preuve restent des traces datées ; ils ne prouvent pas cette nouvelle version OAuth. Aucun déploiement applicatif Azure n’est encore revendiqué.
 
-Le workflow manuel **Entra project registration**, réservé à main et protégé par production, vérifie l’identité de déploiement et ses droits d’annuaire. L’opération `configure` ne crée que l’inscription Portelune et son principal de service, sans secret, sans droit Graph supplémentaire et sans compte utilisateur. Les agents sont des comptes de test existants autorisés par identifiant objet. Aucun droit Contributor Azure n’est assimilé à un droit d’administration Entra.
+L’audit de DEPLOY a confirmé la connexion Azure et refusé la lecture Microsoft Graph (HTTP 403). Sur instruction d’Ilyès le 09/12/2026, la connexion des agents est remplacée par GitHub OAuth afin de terminer avec le périmètre d’accès fourni. Aucune permission d’annuaire ni protection MDM n’est contournée. L’application OAuth « Portelune - Groupe 7 » a été enregistrée sur cher0ku93, Device Flow et expiration activés, sans secret client. Client ID public : `Ov23li7xmjae8appnyTe`.
 
-État vérifié après la PR n°7 : image publiée et attestée, mais aucun déploiement Azure. L’audit avec l’identité DEPLOY a été approuvé : connexion Azure réussie, Microsoft Graph refusé HTTP 403. Voir `docs/projet/entra-audit.json` et les prérequis Entra.
+Variables GitHub : `PORTELUNE_OAUTH_CLIENT_ID` et `AGENT_GITHUB_IDS`. Les variables Azure fournies sont conservées. Revue indépendante, contrôles et approbation de production restent requis. La nouvelle infrastructure ajoute un conteneur Blob privé `auth` pour les challenges temporaires et empreintes de sessions ; les jetons GitHub ne sont pas stockés.

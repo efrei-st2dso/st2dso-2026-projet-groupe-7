@@ -7,14 +7,18 @@
 <label>Identité fictive locale <input id="access" type="password" autocomplete="off"></label>
 <p class="hint">Démonstration locale uniquement : demo-alice ou demo-bob.</p>
 {% else %}
-<button id="signin">Se connecter avec Microsoft</button>
+<button id="signin">Se connecter avec GitHub</button>
 <button id="signout" hidden>Se déconnecter</button>
 <p id="identity" class="hint">Connectez-vous avec un compte agent autorisé.</p>
+<section id="github-login" hidden aria-label="Connexion GitHub">
+<p>Ouvrez GitHub et saisissez ce code : <strong id="github-code"></strong></p>
+<a id="github-verify" href="https://github.com/login/device" target="_blank" rel="noopener noreferrer">Autoriser Portelune sur GitHub</a>
+<p>GitHub vérifie votre identité. Portelune ne demande aucun accès à vos dépôts.</p>
+</section>
 {% endif %}
 <button id="refresh">Ouvrir mes dossiers</button> <button id="create">Créer une demande</button>
 <p id="status" role="status"></p><a id="deposit-link" hidden>Lien à transmettre au candidat</a>
 <section id="cases" aria-label="Mes dossiers"></section>
 <footer>Liens de dépôt : 7 jours · Suppression après décision : 30 jours</footer></main>
-<script src="/static/vendor/msal-browser.min.js" defer></script>
 <script src="/static/agent-auth.js" defer></script>
 <script src="/static/agent.js" defer></script></html>

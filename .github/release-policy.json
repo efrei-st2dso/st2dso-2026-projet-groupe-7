@@ -13,7 +13,7 @@
   "esn_login": "Dooblax",
   "ci_minutes_budget": null,
   "verified_at": "2026-12-09T09:16:41.992732+00:00",
-  "status": "PRs 1 and 7 independently approved and merged; image published and attested; deployment identity Azure login verified; Microsoft Graph application read denied HTTP 403; no application deployment",
+  "status": "GitHub OAuth variant under implementation and test; previous image attested; no application deployment claimed",
   "roles_assigned_on": "2026-12-08",
   "assignment_basis": "Choix du scénario autorisé par Ilyès ; ne décrit pas les employeurs réels.",
   "protection_evidence": "docs/projet/protections.json",
@@ -42,5 +42,18 @@
       "Maxiiime78"
     ],
     "merge_commit": "d612641bd4f4b721ab1224118e2de46c9bd4e2e6"
+  },
+  "authentication": {
+    "provider": "GitHub OAuth device flow",
+    "app_name": "Portelune - Groupe 7",
+    "owner": "cher0ku93",
+    "client_id": "Ov23li7xmjae8appnyTe",
+    "employee_agent_ids": [
+      104194626,
+      124362575,
+      134039655
+    ],
+    "application_scopes": [],
+    "client_secret_created": false
   }
 }

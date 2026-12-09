@@ -2,19 +2,17 @@ import pytest
 
 from portelune.app import create_app
 
-TENANT = "11111111-1111-4111-8111-111111111111"
-CLIENT = "33333333-3333-4333-8333-333333333333"
-AGENT = "22222222-2222-4222-8222-222222222222"
+CLIENT = "synthetic-client-id"
+ORIGIN = "https://projet-g7-portelune.wonderfulcliff-67725120.francecentral.azurecontainerapps.io"
 
 
 def production_client(monkeypatch):
     config = {
         "STORAGE_ACCOUNT_URL": "https://synthetic.invalid",
-        "MANAGED_IDENTITY_CLIENT_ID": CLIENT,
-        "ENTRA_TENANT_ID": TENANT,
-        "ENTRA_AUDIENCE": CLIENT,
-        "ENTRA_CLIENT_ID": CLIENT,
-        "AGENT_OBJECT_IDS": AGENT,
+        "MANAGED_IDENTITY_CLIENT_ID": "33333333-3333-4333-8333-333333333333",
+        "GITHUB_OAUTH_CLIENT_ID": CLIENT,
+        "GITHUB_AGENT_IDS": "[104194626,124362575]",
+        "PUBLIC_ORIGIN": ORIGIN,
     }
     for key, value in config.items():
         monkeypatch.setenv(key, value)
@@ -22,20 +20,15 @@ def production_client(monkeypatch):
     return create_app({"PRODUCTION": True}).test_client()
 
 
-def test_production_uses_microsoft_login_without_manual_token(monkeypatch):
+def test_production_uses_github_login_without_manual_token(monkeypatch):
     client = production_client(monkeypatch)
     page = client.get("/").text
-    assert 'id="signin"' in page
+    assert "Se connecter avec GitHub" in page
     assert 'id="access"' not in page
-    config = client.get("/auth/config").json
-    assert config == {
-        "mode": "entra",
-        "clientId": CLIENT,
-        "authority": f"https://login.microsoftonline.com/{TENANT}",
-        "scope": f"api://{CLIENT}/access_as_agent",
-    }
-    assert AGENT not in str(config)
-    assert "STORAGE_ACCOUNT_URL" not in str(config)
+    assert "msal" not in page
+    assert client.get("/auth/config").json == {"mode": "github-oauth", "session_seconds": 3600}
+    assert "104194626" not in str(client.get("/auth/config").json)
+    assert "frame-src 'none'" in client.get("/").headers["Content-Security-Policy"]
 
 
 def test_local_synthetic_mode_is_distinct(vault):
@@ -43,22 +36,26 @@ def test_local_synthetic_mode_is_distinct(vault):
     assert client.get("/auth/config").json == {"mode": "synthetic-local"}
     assert 'id="access"' in client.get("/").text
     assert 'id="signin"' not in client.get("/").text
+    assert client.post("/auth/device", json={}).status_code == 503
 
 
-def test_callback_bridge_is_same_origin_and_never_renders_query_tokens(vault):
-    client, _, _ = vault
-    response = client.get("/auth/callback?code=private-auth-code&state=private-state")
-    assert response.status_code == 200
-    assert "private-auth-code" not in response.text
-    assert "private-state" not in response.text
-    assert response.headers["X-Frame-Options"] == "SAMEORIGIN"
-    assert "frame-ancestors 'self'" in response.headers["Content-Security-Policy"]
-    assert "frame-ancestors 'none'" in client.get("/").headers["Content-Security-Policy"]
-    assert response.headers["Cache-Control"] == "no-store"
-
-
-def test_missing_browser_client_fails_closed(monkeypatch):
+def test_missing_or_unexpected_browser_configuration_fails_closed(monkeypatch):
     production_client(monkeypatch)
-    monkeypatch.delenv("ENTRA_CLIENT_ID")
+    monkeypatch.delenv("GITHUB_OAUTH_CLIENT_ID")
     with pytest.raises(RuntimeError, match="incomplete"):
         create_app({"PRODUCTION": True})
+    monkeypatch.setenv("GITHUB_OAUTH_CLIENT_ID", CLIENT)
+    monkeypatch.setenv("PUBLIC_ORIGIN", "https://evil.example")
+    with pytest.raises(RuntimeError, match="Unexpected production origin"):
+        create_app({"PRODUCTION": True})
+
+
+def test_api_contract_is_public_and_callback_cannot_authenticate(vault):
+    client, _, _ = vault
+    schema = client.get("/openapi.json")
+    assert schema.status_code == 200 and schema.json["openapi"] == "3.0.3"
+    assert "/api/cases" in schema.json["paths"]
+    response = client.get("/auth/callback?code=private-unused-code&state=unused-state")
+    assert response.status_code == 303 and response.headers["Location"] == "/"
+    assert "private-unused-code" not in response.text
+    assert client.get("/api/cases").status_code == 401

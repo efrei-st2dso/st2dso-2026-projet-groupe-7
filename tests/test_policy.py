@@ -34,7 +34,18 @@ def safe_plan():
                             {
                                 "image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:"
                                 + "a" * 64,
-                                "env": [{"name": "PORTELUNE_ENV", "value": "production"}],
+                                "env": [
+                                    {"name": "PORTELUNE_ENV", "value": "production"},
+                                    {
+                                        "name": "GITHUB_OAUTH_CLIENT_ID",
+                                        "value": "synthetic-client-id",
+                                    },
+                                    {"name": "GITHUB_AGENT_IDS", "value": "[104194626,124362575]"},
+                                    {
+                                        "name": "PUBLIC_ORIGIN",
+                                        "value": "https://projet-g7-portelune.wonderfulcliff-67725120.francecentral.azurecontainerapps.io",
+                                    },
+                                ],
                             }
                         ],
                     }
@@ -92,7 +103,7 @@ def test_release_rejects_esn_approval_and_initiation():
     env.update(
         PROTECTIONS_VERIFIED="true",
         RELEASE_APPROVERS='["employee1","employee2"]',
-        TF_VAR_agent_object_ids='["agent"]',
+        TF_VAR_agent_github_ids="[104194626,124362575]",
         ESN_LOGIN="contractor",
         GITHUB_ACTOR="employee1",
     )

@@ -9,10 +9,9 @@ locals {
     PORTELUNE_ENV              = "production"
     STORAGE_ACCOUNT_URL        = azurerm_storage_account.vault.primary_blob_endpoint
     MANAGED_IDENTITY_CLIENT_ID = azurerm_user_assigned_identity.app.client_id
-    ENTRA_TENANT_ID            = var.entra_tenant_id
-    ENTRA_AUDIENCE             = var.entra_audience
-    ENTRA_CLIENT_ID            = var.entra_audience
-    AGENT_OBJECT_IDS           = join(",", var.agent_object_ids)
+    GITHUB_OAUTH_CLIENT_ID     = var.github_oauth_client_id
+    GITHUB_AGENT_IDS           = jsonencode(var.agent_github_ids)
+    PUBLIC_ORIGIN              = "https://projet-g7-portelune.wonderfulcliff-67725120.francecentral.azurecontainerapps.io"
   }
 }
 
@@ -56,10 +55,18 @@ resource "azurerm_storage_container" "documents" {
   container_access_type = "private"
 }
 
+resource "azurerm_storage_container" "auth" {
+  name                  = "auth"
+  storage_account_id    = azurerm_storage_account.vault.id
+  container_access_type = "private"
+}
+
 resource "azurerm_role_assignment" "blob" {
   scope                = azurerm_storage_account.vault.id
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = azurerm_user_assigned_identity.app.principal_id
+  # New managed identity: set the ServicePrincipal type without a directory lookup.
+  skip_service_principal_aad_check = true
 }
 
 resource "azurerm_container_app" "vault" {
@@ -123,7 +130,7 @@ resource "azurerm_container_app" "vault" {
       }
     }
   }
-  depends_on = [azurerm_role_assignment.blob, azurerm_storage_container.metadata, azurerm_storage_container.documents]
+  depends_on = [azurerm_role_assignment.blob, azurerm_storage_container.metadata, azurerm_storage_container.documents, azurerm_storage_container.auth]
 }
 
 resource "azurerm_container_app_job" "purge" {
@@ -159,5 +166,5 @@ resource "azurerm_container_app_job" "purge" {
       }
     }
   }
-  depends_on = [azurerm_role_assignment.blob, azurerm_storage_container.metadata, azurerm_storage_container.documents]
+  depends_on = [azurerm_role_assignment.blob, azurerm_storage_container.metadata, azurerm_storage_container.documents, azurerm_storage_container.auth]
 }
