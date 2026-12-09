@@ -61,6 +61,49 @@ jobs:
           path: evidence/
           retention-days: 30
 
+  container-test:
+    name: container-security
+    needs: quality
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build and verify the pull request container without publishing
+        run: |
+          docker build --build-arg BUILD_COMMIT="$GITHUB_SHA" --build-arg BUILD_RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --tag "portelune-pr:$GITHUB_SHA" .
+          test "$(docker image inspect --format='{{.Config.User}}' "portelune-pr:$GITHUB_SHA")" = '10001:10001'
+          mkdir -p evidence
+      - name: Scan the actual built container
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          version: v0.76.1
+          image-ref: portelune-pr:${{ github.sha }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          format: json
+          output: evidence/container-scan.json
+      - name: Record the dependency inventory
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          version: v0.76.1
+          image-ref: portelune-pr:${{ github.sha }}
+          format: cyclonedx
+          output: evidence/container-sbom.cdx.json
+          exit-code: '0'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: container-test-${{ github.sha }}
+          path: evidence/
+          retention-days: 30
+
   plan:
     name: azure-plan
     needs: quality
