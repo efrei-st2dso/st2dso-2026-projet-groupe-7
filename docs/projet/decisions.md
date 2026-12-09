@@ -4,68 +4,128 @@
 
 ### Contexte
 
+Trois salariés et un intervenant ESN doivent contribuer sans qu’une personne seule puisse livrer. Une critique publiée doit être corrigée en production en moins de 72 h, y compris le week-end. Pour le scénario, Ilyès a autorisé cette attribution le 08/12/2026 : Dooblax joue l’ESN ; Maxiiime78, ayms94 et cher0ku93 jouent les salariés approbateurs. Ilyès (cher0ku93) est responsable des alertes ; son adresse d’alerte est fournie par la variable GitHub privée `ALERT_EMAIL`, fournie le 09/12/2026.
+
 ### Options étudiées
+
+Livraison directe sur main ; PR relue uniquement ; PR relue puis approbation de production indépendante. Scans uniquement à la livraison ou rescans réguliers de la version déjà déployée.
 
 ### Choix
 
+PR obligatoire, au moins une revue, validation du dernier envoi, approbations périmées annulées, contrôles requis. Environnement production limité à main, approbateurs salariés, auto-approbation et bypass interdits. L’ESN ne peut ni approuver ni déclencher la production. Tests, audit Python, IaC, scan de l’image HIGH/CRITICAL et preuve de version bloquent. Rescan toutes les 6 h du digest en production, Dependabot quotidien, astreinte avec escalade à 24/48/60 h ; objectif livraison à 48 h pour une marge avant 72 h.
+
 ### Options écartées et pourquoi
+
+Push direct : viole E1. Deux contrôles reposant sur le même compte : séparation insuffisante. Scans au build seulement : ne détectent pas une CVE publiée après la livraison. Correctif automatique sans revue : casse E1. Scans à chaque heure : coût CI supérieur sans résoudre l’absence d’astreinte.
 
 ### Risque accepté
 
+Aucun délai de 72 h n’est prouvé sans astreinte et notifications testées. GitHub peut retarder un cron. Si aucun correctif n’existe, isoler le service ; cela réduit l’exposition mais ne doit pas être présenté comme une correction conforme à E4. Minutes disponibles et règles GitHub restent à confirmer : production bloquée.
+
 ### Trace (commit ou run)
+
+Implémentation locale : [.github/workflows/ci.yml](../../.github/workflows/ci.yml), [operations.yml](../../.github/workflows/operations.yml), [tests des barrières](../../tests/test_policy.py). Aucun commit ou run de cette implémentation publié. Ajouter les liens réels après revue ; voir [preuves](preuves.md).
 
 ## 2. Accès du pipeline à la plateforme et secrets (E2)
 
 ### Contexte
 
+Le formateur a fourni deux identités fédérées, un resource group dédié, un état Terraform distant et un environnement Container Apps partagé. Les développeurs ont un portail en lecture seule. La production ne doit dépendre d’aucun secret connu d’un développeur.
+
 ### Options étudiées
+
+Service principal avec secret ; identifiants Azure d’un développeur ; OIDC fédéré avec identités séparées ; mot de passe de registre ou image publique sans documents.
 
 ### Choix
 
+OIDC natif fourni : identité plan sur PR/main, identité deploy uniquement avec environment: production. ARM_USE_OIDC et backend Azure AD sans clé. Identité managée runtime avec Storage Blob Data Contributor limité au compte de stockage. Pas de Key Vault artificiel : aucun secret applicatif n’est nécessaire. GHCR public pour l’image contenant uniquement code et dépendances ; pull anonyme vérifié avant apply. L’authentification des agents repose sur Entra, signature JWT et liste d’identifiants objets, pas sur un en-tête d’identité déclaratif.
+
 ### Options écartées et pourquoi
+
+Secret du service principal : rotation et divulgation possibles, contraire à E2. Compte personnel dans la CI : droits trop larges et dépendance au départ d’un membre. ACR avec mot de passe administrateur : secret permanent ; ACR Tasks possible mais registre payant et droits à vérifier. Création d’un autre environnement Container Apps : interdite par l’abonnement.
 
 ### Risque accepté
 
+Un job autorisé obtient des droits temporaires : la protection des workflows et de production reste indispensable. Image publique : code inspectable, accepté pour ce dépôt déjà public ; aucune donnée candidate dans l’image. Endpoint Blob public authentifié : exception réseau ciblée jusqu’au 11/12, à faire approuver, réservée aux données fictives. L’inscription Entra de l’API et ses scopes ne sont pas fournis : pas d’identité d’agent inventée.
+
 ### Trace (commit ou run)
+
+[AZURE.md](../../AZURE.md), [identité/stockage](../../terraform/main.tf), [JWT](../../portelune/auth.py), [audit Azure en lecture](../../.github/workflows/access-audit.yml). Fournisseur Terraform validé localement. Connexion OIDC, attribution RBAC et inscription Entra à prouver par de vrais runs. Aucun secret ou jeton exporté.
 
 ## 3. Preuve de ce qui tourne en production (E3)
 
 ### Contexte
 
+Un tag latest et un pipeline vert ne suffisent pas à identifier le code et les dépendances de la révision servie. Il faut relier une image immutable à sa fabrication et à sa présence effective sur Azure.
+
 ### Options étudiées
+
+Tag mutable latest ; tag SHA seul ; image par digest avec SBOM et attestation, puis comparaison de la révision et de /version.
 
 ### Choix
 
+Base Python figée par digest, paquets Python verrouillés avec hashes, actions par SHA complet. Une seule construction sur le runner ; scan de cette image puis publication sans reconstruction. SBOM CycloneDX issue de cette image, attestation GitHub liant digest/code/workflow. Terraform accepte uniquement le digest GHCR du dépôt. Après apply, le job compare l’image de la révision Azure au digest attendu et le commit de /version au GITHUB_SHA. Rapports conservés 30 jours puis preuves choisies à intégrer au dépôt.
+
 ### Options écartées et pourquoi
+
+Tag seul : peut être déplacé. Reconstruire après le scan : résultat potentiellement différent. Exposer uniquement un SHA dans /version : auto-déclaration insuffisante sans comparaison à l’image Azure et à l’attestation. Archiver tfstate ou le plan JSON complet : risque de divulgation et inutile pour la soutenance.
 
 ### Risque accepté
 
+GitHub et ses runners constituent une racine de confiance. La base et les dépendances doivent être révisées via PR ; un digest ne garantit pas l’absence de CVE. Les preuves peuvent expirer après 30 jours : archiver les rapports choisis et leurs liens avant le rendu. Aucun digest de production, SBOM d’image ni attestation n’existe encore pour cette implémentation.
+
 ### Trace (commit ou run)
+
+[Dockerfile](../../Dockerfile), [workflow image et production](../../.github/workflows/ci.yml), [validation du digest](../../scripts/check_plan.py). Les hashes de sources et rapports locaux sont dans evidence/local/ ; ils ne sont pas une preuve E3 de production. Ajouter run, attestation, SBOM, digest et comparaison effective après livraison.
 
 ## 4. Décision libre
 
 ### Contexte
 
+Une fuite a déjà touché les dossiers de Portelune. Le candidat ne doit pas créer de compte, mais seul l’agent en charge peut lire ses documents. La suppression doit survenir 30 jours après la décision.
+
 ### Options étudiées
+
+URL directe vers un blob avec SAS ; lien applicatif donnant lecture et écriture ; lien applicatif limité au dépôt, téléchargement authentifié propriétaire. Suppression par âge depuis upload ou depuis décision.
 
 ### Choix
 
+Lien de dépôt aléatoire 256 bits, hash en métadonnées, secret dans le fragment puis dans un en-tête hors URL, validité 7 jours. Aucun endpoint candidat de lecture. Propriétaire du dossier fixé à la création depuis le JWT vérifié ; jamais fourni par le navigateur. Décision irréversible retenu/non retenu fixant une échéance J+30 qui ne peut être prolongée. Refus de lecture à l’échéance et purge physique horaire par le même code. Pas de soft-delete ni versioning Blob. Métadonnées JSON avec ETag/compare-and-swap ; conflit concurrent → 409, pas de perte silencieuse.
+
 ### Options écartées et pourquoi
+
+SAS de lecture : lien divulgué = accès aux pièces ; gestion des scopes plus délicate. Propriétaire dans le corps HTTP ou en-tête non signé : IDOR/usurpation. Cycle de vie par date de dépôt : supprime les dossiers encore en instruction et ne respecte pas le délai lié à la décision.
 
 ### Risque accepté
 
+Un lien volé permet du dépôt parasite jusqu’à expiration/décision, sans lecture. Les signatures de fichiers ne constituent pas un antivirus. Téléchargement forcé et limites réduisent le risque ; service réservé aux documents fictifs. Délai de purge physique jusqu’à une heure après J+30 si job sain. Les dossiers sans décision sont purgés à J+90 : politique additionnelle à faire valider par le client. Le crash entre écriture binaire et métadonnée peut laisser un objet orphelin : purge du préfixe lors du nettoyage du dossier, réconciliation à prévoir pour un usage réel.
+
 ### Trace (commit ou run)
+
+[Application](../../portelune/app.py), [stockage](../../portelune/storage.py), [purge](../../portelune/purge.py), [tests de parcours et rétention](../../tests/test_vault.py), [tests JWT signés](../../tests/test_auth.py). Résultats locaux réels ; intégration Blob/identité managée encore à prouver sur Azure.
 
 ## 5. Décision libre
 
 ### Contexte
 
+L’infrastructure commune ne doit pas être modifiée par le groupe. Il faut empêcher les configurations dangereuses, détecter les modifications manuelles et notifier une personne d’une attaque sans grever le budget.
+
 ### Options étudiées
+
+Contrôles manuels et console ; scan IaC seul ; contrôles du plan réellement appliqué et détection de dérive périodique. WAF/Defender payants, requêtes sur logs de l’environnement partagé, métriques Azure ciblées sur l’application.
 
 ### Choix
 
+Terraform réutilise le groupe attribué et l’environnement partagé ; Standard LRS, 0 à 2 réplicas, pas de VM/Premium. Politique bloquante sur le plan exact appliqué : inventaire, groupe, blobs privés, TLS, absence de clés, rôle runtime, image par digest, alertes. Refresh-only toutes les 6 h, échec si dérive ou erreur, jamais apply automatique. Azure Monitor sur les métriques Requests de la seule application : 10 réponses d’un même code 401/403/404 en 5 min, ou 5 réponses 5xx ; email par Action Group, vérification chaque minute. Journaux applicatifs sans corps, jetons, noms de fichiers ni identité de candidat.
+
 ### Options écartées et pourquoi
+
+Contrôle manuel seul : non reproductible et tardif. Scan statique seul : ne voit pas tout ce qui sera réellement appliqué. Réconciliation automatique : peut écraser une intervention utile. Changer les logs ou le réseau de l’environnement partagé : hors périmètre. WAF/Defender payants : budget commun et autorisation non disponibles.
 
 ### Risque accepté
 
+Métriques : faux positifs et attaques lentes/non génératrices d’erreurs non détectées. Pas de rate limiting distribué/WAF. Dérive et purge en panne peuvent être détectées avec retard ; l’astreinte doit surveiller les échecs. Ilyès (cher0ku93) est désigné pour les alertes ; son adresse est configurée via la variable GitHub privée `ALERT_EMAIL`, mais la réception reste à vérifier : E6 reste non démontrée. Budgets Azure et minutes CI estimés, pas mesurés. Exception réseau AZU-0012 proposée et datée, pas de désactivation globale des scans.
+
 ### Trace (commit ou run)
+
+[Politique](../../scripts/check_plan.py), [tests des mutations dangereuses](../../tests/test_policy.py), [Terraform alertes](../../terraform/main.tf), [opérations](../../.github/workflows/operations.yml), [runbook](exploitation.md). Vérifications locales disponibles ; aucune alerte reçue ni dérive réelle revendiquée.

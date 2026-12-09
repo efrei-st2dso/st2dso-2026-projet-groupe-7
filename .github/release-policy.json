@@ -1,0 +1,26 @@
+{
+  "known_group_members": [
+    "Dooblax",
+    "Maxiiime78",
+    "ayms94",
+    "cher0ku93"
+  ],
+  "employee_approvers": [
+    "Maxiiime78",
+    "ayms94",
+    "cher0ku93"
+  ],
+  "esn_login": "Dooblax",
+  "alert_recipient": {
+    "github_login": "cher0ku93",
+    "name": "Ilyès Kheroua",
+    "email": null,
+    "email_source": "GitHub Actions repository variable ALERT_EMAIL (non-public)"
+  },
+  "ci_minutes_budget": null,
+  "verified_at": null,
+  "status": "roles and alert address assigned; GitHub protections, Azure setup and notification delivery unverified",
+  "roles_assigned_on": "2026-12-08",
+  "assignment_basis": "Choix du scénario autorisé par Ilyès ; ne décrit pas les employeurs réels.",
+  "alert_address_provided_on": "2026-12-09"
+}

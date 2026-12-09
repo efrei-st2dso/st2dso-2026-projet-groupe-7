@@ -1,0 +1,6 @@
+ignorefile: .trivyignore.yaml
+skip-dirs:
+  - terraform/.terraform
+  - evidence
+  - .venv
+  - .git

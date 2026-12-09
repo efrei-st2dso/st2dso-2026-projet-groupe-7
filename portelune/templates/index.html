@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Portelune · Coffre de documents</title><link rel="stylesheet" href="/static/style.css">
+<main><p class="eyebrow">PORTELUNE / ESPACE AGENT</p><h1>Les dossiers,<br>en confiance.</h1>
+<p>Documents de test uniquement. Chaque agent accède à ses propres dossiers.</p>
+<label>Jeton d’accès Entra ID <input id="access" type="password" autocomplete="off"></label>
+<p class="hint">Jeton délégué avec le scope access_as_agent. Conservé uniquement en mémoire.</p>
+<button id="refresh">Ouvrir mes dossiers</button> <button id="create">Créer une demande</button>
+<p id="status" role="status"></p><a id="deposit-link" hidden>Lien à transmettre au candidat</a>
+<section id="cases" aria-label="Mes dossiers"></section>
+<footer>Liens de dépôt : 7 jours · Suppression après décision : 30 jours</footer></main>
+<script src="/static/agent.js" defer></script></html>

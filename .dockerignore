@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+__pycache__
+tests
+terraform
+docs
+enonces
+evidence
+*.sqlite*
+.env*
+work
