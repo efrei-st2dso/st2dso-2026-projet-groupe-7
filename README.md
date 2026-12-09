@@ -5,7 +5,7 @@ Application déployée et vérifiée le 9 décembre 2026 : [ouvrir Portelune](ht
 - Énoncé : `enonces/Projet - Chaîne DevSecOps.pdf`.
 - Périmètre confirmé : **E1 à E5** ; E6 retirée par le formateur selon la confirmation du groupe.
 - Livrables : [menaces](docs/projet/menaces.md), [chaîne et architecture](docs/projet/chaine.md), [cinq décisions](docs/projet/decisions.md).
-- Soutenance : [guide et répartition proposée](docs/projet/Guide-soutenance-Portelune.pdf), [vidéo API de trois minutes](docs/projet/Demonstration-API-Portelune-3min.mp4), [scénario et méthode](docs/projet/demo.md).
+- Soutenance : [PowerPoint et notes de parole](docs/projet/Soutenance-Portelune.pptx), [vidéo de l’interface](docs/projet/Demonstration-interface-Portelune.mp4), [scénario et preuves à ouvrir](docs/projet/demo.md). Le [guide oral](docs/projet/Guide-soutenance-Portelune.pdf) et la [restitution API historique](docs/projet/Demonstration-API-Portelune-3min.mp4) restent disponibles en complément.
 - [Preuves réelles et limites](docs/projet/preuves.md), [contrat API](docs/projet/api.md), [exploitation](docs/projet/exploitation.md).
 
 ## État vérifié
