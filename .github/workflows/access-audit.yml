@@ -1,12 +1,15 @@
 name: Azure access audit (read only)
 on:
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
   id-token: write
 jobs:
   audit:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,6 +28,13 @@ jobs:
           az group show --name "$PROJECT_GROUP" --query '{name:name,location:location,state:properties.provisioningState}' -o json >evidence/group.json
           az resource show --ids "$SHARED_ENV" --query '{name:name,type:type,location:location}' -o json >evidence/shared-environment.json
           az resource list -g "$PROJECT_GROUP" --query '[].{name:name,type:type}' -o json >evidence/resources.json
+          # Read-only directory probe: absence of permission is recorded, never bypassed.
+          if az ad app list --display-name projet-g7-portelune --query '[].{name:displayName,clientId:appId}' -o json >evidence/entra-api-discovery.json 2>/tmp/entra-discovery-error; then
+            echo 'Directory application query completed.'
+          else
+            printf '%s\n' '{"status":"directory-read-not-authorized"}' >evidence/entra-api-discovery.json
+            echo 'Directory read unavailable to the plan identity; administrator assistance may be needed.'
+          fi
           # No tokens, subscription IDs, identity IDs, secrets or state exported.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

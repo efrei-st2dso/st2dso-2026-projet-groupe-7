@@ -11,24 +11,6 @@ concurrency:
   group: portelune-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  ARM_USE_OIDC: 'true'
-  ARM_USE_AZUREAD: 'true'
-  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID_PLAN }}
-  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-  TFSTATE_RESOURCE_GROUP: ${{ vars.TFSTATE_RESOURCE_GROUP }}
-  TFSTATE_STORAGE_ACCOUNT: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
-  TFSTATE_CONTAINER: ${{ vars.TFSTATE_CONTAINER }}
-  TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
-  TF_VAR_location: ${{ vars.AZURE_LOCATION }}
-  TF_VAR_container_app_environment_id: ${{ vars.AZURE_CONTAINER_APP_ENVIRONMENT_ID }}
-  TF_VAR_entra_tenant_id: ${{ vars.AZURE_TENANT_ID }}
-  TF_VAR_entra_audience: ${{ vars.ENTRA_AUDIENCE }}
-  TF_VAR_agent_object_ids: ${{ vars.AGENT_OBJECT_IDS }}
-  TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
-  TF_IN_AUTOMATION: 'true'
-
 jobs:
   quality:
     name: quality
@@ -87,6 +69,23 @@ jobs:
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    env:
+      ARM_USE_OIDC: 'true'
+      ARM_USE_AZUREAD: 'true'
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID_PLAN }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TFSTATE_RESOURCE_GROUP: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+      TFSTATE_STORAGE_ACCOUNT: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+      TFSTATE_CONTAINER: ${{ vars.TFSTATE_CONTAINER }}
+      TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
+      TF_VAR_location: ${{ vars.AZURE_LOCATION }}
+      TF_VAR_container_app_environment_id: ${{ vars.AZURE_CONTAINER_APP_ENVIRONMENT_ID }}
+      TF_VAR_entra_tenant_id: ${{ vars.AZURE_TENANT_ID }}
+      TF_VAR_entra_audience: ${{ vars.ENTRA_AUDIENCE }}
+      TF_VAR_agent_object_ids: ${{ vars.AGENT_OBJECT_IDS }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_IN_AUTOMATION: 'true'
     permissions:
       contents: read
       id-token: write
@@ -221,6 +220,21 @@ jobs:
       contents: read
       id-token: write
     env:
+      ARM_USE_OIDC: 'true'
+      ARM_USE_AZUREAD: 'true'
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TFSTATE_RESOURCE_GROUP: ${{ vars.TFSTATE_RESOURCE_GROUP }}
+      TFSTATE_STORAGE_ACCOUNT: ${{ vars.TFSTATE_STORAGE_ACCOUNT }}
+      TFSTATE_CONTAINER: ${{ vars.TFSTATE_CONTAINER }}
+      TF_VAR_resource_group_name: ${{ vars.AZURE_RESOURCE_GROUP }}
+      TF_VAR_location: ${{ vars.AZURE_LOCATION }}
+      TF_VAR_container_app_environment_id: ${{ vars.AZURE_CONTAINER_APP_ENVIRONMENT_ID }}
+      TF_VAR_entra_tenant_id: ${{ vars.AZURE_TENANT_ID }}
+      TF_VAR_entra_audience: ${{ vars.ENTRA_AUDIENCE }}
+      TF_VAR_agent_object_ids: ${{ vars.AGENT_OBJECT_IDS }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_IN_AUTOMATION: 'true'
       ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID_DEPLOY }}
       TF_VAR_image: ${{ needs.image.outputs.image }}
     steps:

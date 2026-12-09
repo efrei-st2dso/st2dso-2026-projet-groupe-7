@@ -15,7 +15,7 @@
     "github_login": "cher0ku93",
     "name": "Ilyès Kheroua",
     "email": null,
-    "email_source": "GitHub Actions repository variable ALERT_EMAIL (non-public)"
+    "email_source": "GitHub Actions secret ALERT_EMAIL (masked in logs; notification address, not an access credential)"
   },
   "ci_minutes_budget": null,
   "verified_at": null,

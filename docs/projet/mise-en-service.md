@@ -4,7 +4,7 @@
 
 ## 1. GitHub et séparation des personnes
 
-Comptes connus : Maxime Godin `Dooblax`, Maxime Chamont `Maxiiime78`, Aymane Merdji `ayms94`, Ilyès Kheroua `cher0ku93`. Rôles du scénario choisis sur instruction d’Ilyès le 08/12/2026 : **Dooblax = intervenant ESN** ; **Maxiiime78, ayms94, cher0ku93 = salariés approbateurs**. Il s’agit d’une répartition pour l’exercice, pas d’une affirmation sur leurs employeurs réels. Ilyès (cher0ku93) est responsable et destinataire des alertes ; son adresse d’alerte est fournie par la variable GitHub privée `ALERT_EMAIL`, fournie le 09/12/2026, et la réception reste à tester.
+Comptes connus : Maxime Godin `Dooblax`, Maxime Chamont `Maxiiime78`, Aymane Merdji `ayms94`, Ilyès Kheroua `cher0ku93`. Rôles du scénario choisis sur instruction d’Ilyès le 08/12/2026 : **Dooblax = intervenant ESN** ; **Maxiiime78, ayms94, cher0ku93 = salariés approbateurs**. Il s’agit d’une répartition pour l’exercice, pas d’une affirmation sur leurs employeurs réels. Ilyès (cher0ku93) est responsable et destinataire des alertes ; son adresse d’alerte est fournie par la secret GitHub Actions `ALERT_EMAIL` (masquage des journaux ; adresse de notification, pas un secret d’accès), fournie le 09/12/2026, et la réception reste à tester.
 
 Un administrateur du dépôt doit :
 
@@ -24,7 +24,7 @@ Les variables Azure déjà annoncées par le formateur sont documentées dans `A
 |---|---|
 | `ENTRA_AUDIENCE` | Audience exacte de l'API Portelune, issue de l'inscription Entra autorisée |
 | `AGENT_OBJECT_IDS` | Tableau JSON des identifiants objets des agents de test autorisés, ex. format `["UUID"]` sans inventer les UUID |
-| `ALERT_EMAIL` | Adresse fournie par Ilyès le 09/12/2026, à conserver dans une variable GitHub non publique ; utilisée par les deux workflows ; réception à tester |
+| Secret GitHub `ALERT_EMAIL` | Adresse fournie par Ilyès le 09/12/2026 ; stockée comme secret pour masquer les journaux publics, sans constituer un identifiant d’accès ; utilisée par les deux workflows ; réception à tester |
 | `ESN_LOGIN` | Fixé à `Dooblax` dans le workflow |
 | `RELEASE_APPROVERS` | Fixé à `["Maxiiime78","ayms94","cher0ku93"]` dans le workflow ; configurer ces mêmes comptes dans `production` |
 | `PROTECTIONS_VERIFIED` | `true` uniquement après vérification des règles actives et des rôles ; laisser absent sinon |
