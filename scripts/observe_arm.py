@@ -261,7 +261,8 @@ def actual_settings(kind, value, blob=None):
                 "traffic": sorted(
                     (bool(x.get("latestRevision")), x["weight"]) for x in ingress["traffic"]
                 ),
-                "replicas": [scale.get("minReplicas", 0), scale["maxReplicas"]],
+                # ARM omits/defaults minReplicas as null when scale-to-zero is configured.
+                "replicas": [scale.get("minReplicas") or 0, scale["maxReplicas"]],
                 "http_scale": sorted(
                     (
                         x["name"],
