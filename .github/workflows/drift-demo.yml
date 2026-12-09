@@ -1,0 +1,63 @@
+name: E5 controlled drift demonstration
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portelune-controlled-drift
+  cancel-in-progress: false
+jobs:
+  inject-tag:
+    if: github.ref == 'refs/heads/main' && github.actor != 'Dooblax' && vars.PROTECTIONS_VERIFIED == 'true'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID_DEPLOY }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Add only a controlled tag to the project vault storage
+        env:
+          PROJECT_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          set -euo pipefail
+          test "$PROJECT_GROUP" = rg-st2dso-projet-groupe-7
+          az resource list -g "$PROJECT_GROUP" --resource-type Microsoft.Storage/storageAccounts --query "[?tags.project=='portelune'].id" -o json >/tmp/candidates.json
+          storage_id="$(python - <<'PY'
+          import json, re
+          values = json.load(open('/tmp/candidates.json'))
+          if len(values) != 1 or not re.fullmatch(
+              r'/subscriptions/[0-9a-f-]{36}/resourceGroups/rg-st2dso-projet-groupe-7/providers/Microsoft.Storage/storageAccounts/stg7[0-9a-f]{18}',
+              values[0], re.IGNORECASE
+          ):
+              raise SystemExit('Exactly one project vault storage account is required')
+          print(values[0])
+          PY
+          )"
+          actual="$(az tag update --resource-id "$storage_id" --operation Merge --tags portelune_drift_probe=controlled-demo --query properties.tags.portelune_drift_probe -o tsv)"
+          test "$actual" = controlled-demo
+          mkdir -p evidence
+          python - <<'PY' >evidence/controlled-drift.json
+          import datetime, json
+          print(json.dumps({
+              'recorded_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              'test': 'Controlled metadata tag outside Terraform',
+              'resource': 'azurerm_storage_account.vault',
+              'tag': 'portelune_drift_probe',
+              'value': 'controlled-demo',
+              'documents_modified': False,
+              'network_or_permissions_modified': False,
+              'reconcile_through_reviewed_terraform_pipeline': True
+          }, indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: controlled-drift-${{ github.run_id }}
+          path: evidence/
+          retention-days: 30
