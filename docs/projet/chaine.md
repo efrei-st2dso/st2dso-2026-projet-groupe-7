@@ -51,7 +51,8 @@ Les règles de protection GitHub sont des contrôles externes : les fichiers YAM
 | Résultat | Preuve et limite |
 |---|---|
 | Tests et contrôles réels | Derniers contrôles de la PR 11 : 71 tests Python, 3 JavaScript et 4 scénarios Terraform simulés ; CI et audit Azure verts. Les simulations ne prouvent pas à elles seules Azure. |
-| Livraison réelle | [Pipeline](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061) : approbation, plan complet contrôlé et apply réussis. Son contrôle immédiat a échoué trop tôt ; digest et version ont ensuite été confirmés par [lecture indépendante](preuves/revision-verifiee.json). |
+| Livraison complète actuelle | [Run #48 réussi](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48397171885), commit dc65407, digest 21601db5… ; Azure et /version recontrôlés le 10/12 : [rapport](preuves/livraison-finale.json). |
+| Restauration E5 historique | [Pipeline](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48388401061) : approbation, plan complet contrôlé et apply réussis. Son contrôle immédiat a échoué trop tôt ; digest et version ont ensuite été confirmés par [lecture indépendante](preuves/revision-verifiee.json). |
 | Parcours réel | [Treize étapes HTTPS et OAuth](preuves/parcours-api-azure.json), avec PDF fictif, accès anonymes et session révoquée refusés. |
 | Exploitation réelle | [Contrôle final](https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48394453802) : observation ARM sans écart et rescan de l’image déployée. |
 | Dérive contrôlée | Étiquette ajoutée, détectée, restaurée par le pipeline ; [registre des preuves](preuves.md). |

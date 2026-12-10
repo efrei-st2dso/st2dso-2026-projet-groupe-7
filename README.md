@@ -33,7 +33,7 @@ Le fournisseur Terraform demande ListSecrets même sans secret applicatif. La PR
 3. Seul l’agent propriétaire peut consulter et décider « retenu » ou « non retenu ».
 4. La décision ferme le dépôt et fixe J+30. L’accès est refusé à l’échéance ; la purge physique passe chaque heure. Les dossiers sans décision sont purgés à J+90, politique additionnelle à valider pour un usage réel.
 
-Les tests à horloge simulée ne signifient pas que trente jours se sont écoulés sur Azure. Une garantie de correction critique en moins de 72 h exige encore une astreinte et des notifications d’échec réellement confirmées. Le budget partagé n’a pas été communiqué. L’exception réseau pédagogique expire le 11 décembre ; le prototype n’est pas validé pour des données personnelles réelles.
+Les tests à horloge simulée ne signifient pas que trente jours se sont écoulés sur Azure. Une garantie de correction critique en moins de 72 h exige encore la validation de la [rotation nominative proposée](docs/projet/exploitation.md#rotation-nominative-proposée-e4) et des notifications d’échec réellement reçues. Le plafond pédagogique annoncé en séance reste à retrouver ; la [consommation CI mesurée](docs/projet/budget-ci.md) est documentée. L’exception réseau pédagogique expire le 11 décembre ; le prototype n’est pas validé pour des données personnelles réelles.
 
 ## Vérifier sans Docker Desktop
 

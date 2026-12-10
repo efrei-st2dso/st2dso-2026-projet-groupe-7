@@ -54,7 +54,7 @@ Le callback requis pour l’inscription GitHub est l’URL exacte du projet `/au
 
 Pas d'environnement supplémentaire, VM, SKU Premium, WAF ou Defender payant. Standard LRS, application à zéro au repos, maximum deux réplicas ; job de purge court chaque heure. GHCR/Actions soumis aux quotas du dépôt et à la politique de l'organisation. Stockage et exécution peuvent être facturés : coût réel à vérifier dans le budget commun avant livraison.
 
-Estimation de planification, non mesurée : PR 3–8 minutes ; main avec image/plan/déploiement 10–25 minutes cumulées de jobs ; surveillance quatre fois par jour environ 8–20 minutes/jour. Le premier téléchargement de bases de scan peut coûter davantage. Le budget de séance n'a pas été communiqué. Ajuster les fréquences selon les mesures réelles ; conserver la marge de détection et d'intervention pour E4.
+Mesure du 10/12 à 08 h 55 sur l’historique conservé : **123,68 minutes-jobs** (120 runs, 201 jobs mesurables), ou 220 minutes avec arrondi séparé par job ; Operations projette environ 4 minutes-jobs/jour à quatre passages quotidiens (8 avec arrondi), hors livraisons et reprises. Le dépôt public utilise des runners standards dont le calcul est gratuit selon GitHub ; le plafond pédagogique annoncé en séance reste à retrouver, car le PDF ne le chiffre pas : [méthode, sources et limites](budget-ci.md).
 
 ## Références de conception
 

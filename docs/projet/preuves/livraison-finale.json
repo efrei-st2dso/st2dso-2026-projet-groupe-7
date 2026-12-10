@@ -1,0 +1,38 @@
+{
+  "recorded_at_utc": "2026-12-09T20:38:04.594830+00:00",
+  "workflow_conclusion": "success",
+  "run_url": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48397171885",
+  "commit": "dc654074afcc6b58cceb0f9e2ccc2c183124458e",
+  "image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:21601db5a8572941de5e1c5d0594d6bde59190edc4a2e9c46ab143199f2244fb",
+  "revision": {
+    "active": true,
+    "image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:21601db5a8572941de5e1c5d0594d6bde59190edc4a2e9c46ab143199f2244fb",
+    "name": "projet-g7-portelune--0000002"
+  },
+  "public_version": {
+    "commit": "dc654074afcc6b58cceb0f9e2ccc2c183124458e",
+    "pipeline": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48397171885"
+  },
+  "readiness": {
+    "verified": true,
+    "attempts": 3,
+    "elapsed_seconds": 39.88
+  },
+  "artifact": "production-dc654074afcc6b58cceb0f9e2ccc2c183124458e-attempt-1",
+  "scope": "Successful protected delivery of the revision-wait correction and project deliverables; separate from historical E5 snapshot",
+  "secrets_exported": false,
+  "checked_again_at_utc": "2026-12-10T08:04:32.746686+00:00",
+  "public_version_checked_again": {
+    "commit": "dc654074afcc6b58cceb0f9e2ccc2c183124458e",
+    "pipeline": "https://github.com/efrei-st2dso/st2dso-2026-projet-groupe-7/actions/runs/48397171885"
+  },
+  "public_https_status": 200,
+  "azure_revision_checked_again": {
+    "name": "projet-g7-portelune--0000002",
+    "active": true,
+    "healthState": "Healthy",
+    "runningState_at_read": "ScaledToZero",
+    "image": "ghcr.io/efrei-st2dso/st2dso-2026-projet-groupe-7@sha256:21601db5a8572941de5e1c5d0594d6bde59190edc4a2e9c46ab143199f2244fb"
+  },
+  "method_current_check": "Read-only ARM revision query, then HTTPS /version with TLS validation; DNS resolution handled locally without changing Azure or system configuration."
+}
