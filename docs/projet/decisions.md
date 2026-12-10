@@ -12,7 +12,7 @@ Livraison directe sur main ; PR relue uniquement ; PR relue puis approbation de 
 
 ### Choix
 
-PR obligatoire, au moins une revue, validation du dernier envoi, approbations périmées annulées, contrôles requis. Environnement production limité à main, approbateurs salariés, auto-approbation et bypass interdits. L’ESN ne peut ni approuver ni déclencher la production. Tests, audit Python, IaC, scan de l’image HIGH/CRITICAL et preuve de version bloquent. Rescan toutes les 6 h du digest en production, Dependabot quotidien, astreinte avec escalade à 24/48/60 h ; objectif livraison à 48 h pour une marge avant 72 h.
+PR obligatoire, au moins une revue, validation du dernier envoi, approbations périmées annulées, contrôles requis. Environnement production limité à main, approbateurs salariés, auto-approbation et bypass interdits. L’ESN ne peut ni approuver ni déclencher la production. Tests, audit Python, IaC, scan de l’image HIGH/CRITICAL et preuve de version bloquent. Rescan toutes les 6 h du digest en production, Dependabot quotidien, astreinte avec escalade à 24/48/60 h ; objectif livraison à 48 h pour une marge avant 72 h. Une rotation nominative entre cher0ku93, Maxiiime78 et ayms94, avec titulaire, suppléant et approbateur distincts, est [proposée dans le runbook](exploitation.md#rotation-nominative-proposée-e4) ; le groupe ne l’a pas encore validée.
 
 ### Options écartées et pourquoi
 
@@ -20,7 +20,7 @@ Push direct : viole E1. Deux contrôles reposant sur le même compte : séparati
 
 ### Risque accepté
 
-Aucun délai de 72 h n’est prouvé sans astreinte et notifications testées. GitHub peut retarder un cron. Si aucun correctif n’existe, isoler le service ; cela réduit l’exposition mais ne doit pas être présenté comme une correction conforme à E4. Les protections GitHub sont appliquées et une livraison indépendante est prouvée. Le budget et l’astreinte restent à confirmer ; le délai de 72 h n’est pas garanti par le seul cron.
+Aucun délai de 72 h n’est prouvé sans astreinte et notifications testées. GitHub peut retarder un cron. Si aucun correctif n’existe, isoler le service ; cela réduit l’exposition mais ne doit pas être présenté comme une correction conforme à E4. Les protections GitHub sont appliquées et une livraison indépendante est prouvée. La disponibilité des salariés et la réception des notifications restent à confirmer ; le délai de 72 h n’est pas garanti par le seul cron. Les mails d’un cron ne sont pas automatiquement adressés à tous les approbateurs : vérifier le compte récepteur, le relais et le canal d’escalade. La [consommation CI est mesurée](budget-ci.md) ; le plafond pédagogique de séance reste à retrouver.
 
 ### Trace (commit ou run)
 
@@ -124,7 +124,7 @@ Contrôle manuel seul : tardif et non reproductible. Scan statique seul : ne voi
 
 ### Risque accepté
 
-Le délai de détection de dérive peut atteindre 6 h, plus un éventuel retard du cron. Les administrateurs doivent surveiller les échecs des workflows. Le budget réel reste à mesurer. L’exception réseau AZU-0012 est proposée et datée, pour les seuls documents fictifs. L’authentification, les limites de dépôt et l’isolation des dossiers restent nécessaires au service, indépendamment du retrait d’E6.
+Le délai de détection de dérive peut atteindre 6 h, plus un éventuel retard du cron. Les administrateurs doivent surveiller les échecs des workflows. La [mesure CI datée](budget-ci.md) indique 123,68 minutes-jobs sur l’historique conservé ; le plafond pédagogique reste inconnu et les coûts Azure restent séparés. L’exception réseau AZU-0012 est proposée et datée, pour les seuls documents fictifs. L’authentification, les limites de dépôt et l’isolation des dossiers restent nécessaires au service, indépendamment du retrait d’E6.
 
 ### Trace (commit ou run)
 

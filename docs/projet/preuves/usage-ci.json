@@ -1,0 +1,218 @@
+{
+  "recorded_at_utc": "2026-12-10T07:55:35.615890+00:00",
+  "repository": "efrei-st2dso/st2dso-2026-projet-groupe-7",
+  "scope": "Retained repository run history as visible at the snapshot; all job attempts requested and job IDs deduplicated",
+  "method": "Sum completed job started_at/completed_at only when a runner was assigned; skipped jobs and pending jobs excluded. Parallel jobs are added, not wall-clock run durations. Rounded figure is a planning estimate using ceil(seconds/60) per job, not an invoice.",
+  "runs_listed": 120,
+  "jobs_listed": 345,
+  "jobs_measured": 201,
+  "read_errors_run_ids": [],
+  "earliest_run_created_at": "2026-12-09T09:05:24Z",
+  "latest_run_created_at": "2026-12-10T07:46:14Z",
+  "seconds": 7421.0,
+  "minutes": 123.68,
+  "rounded_job_minutes": 220,
+  "by_workflow": {
+    "Azure access audit (read only)": {
+      "jobs": 41,
+      "seconds": 811.0,
+      "rounded_job_minutes": 41,
+      "runs": 41,
+      "minutes": 13.52
+    },
+    "Operations - drift and vulnerability watch": {
+      "jobs": 10,
+      "seconds": 294.0,
+      "rounded_job_minutes": 10,
+      "runs": 5,
+      "minutes": 4.9
+    },
+    "Portelune": {
+      "jobs": 129,
+      "seconds": 5594.0,
+      "rounded_job_minutes": 147,
+      "runs": 54,
+      "minutes": 93.23
+    },
+    "docker in /. - Update #1774765040": {
+      "jobs": 1,
+      "seconds": 25.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.42
+    },
+    "github_actions in /. - Update #1774765039": {
+      "jobs": 1,
+      "seconds": 54.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.9
+    },
+    "pip in /. - Update #1774765038": {
+      "jobs": 1,
+      "seconds": 49.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.82
+    },
+    "E5 controlled drift demonstration": {
+      "jobs": 1,
+      "seconds": 18.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.3
+    },
+    "github_actions in / for docker/build-push-action - Update #1774159776": {
+      "jobs": 1,
+      "seconds": 41.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.68
+    },
+    "github_actions in / for docker/build-push-action - Update #1774153770": {
+      "jobs": 1,
+      "seconds": 28.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.47
+    },
+    "github_actions in / for docker/setup-buildx-action - Update #1774153773": {
+      "jobs": 1,
+      "seconds": 31.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.52
+    },
+    "github_actions in / for azure/login - Update #1774153672": {
+      "jobs": 1,
+      "seconds": 33.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.55
+    },
+    "github_actions in / for docker/build-push-action - Update #1774139686": {
+      "jobs": 1,
+      "seconds": 33.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.55
+    },
+    "github_actions in / for azure/login - Update #1774139623": {
+      "jobs": 1,
+      "seconds": 34.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.57
+    },
+    "github_actions in / for docker/setup-buildx-action - Update #1774139698": {
+      "jobs": 1,
+      "seconds": 34.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.57
+    },
+    "Entra project registration": {
+      "jobs": 2,
+      "seconds": 39.0,
+      "rounded_job_minutes": 2,
+      "runs": 1,
+      "minutes": 0.65
+    },
+    "github_actions in / for docker/setup-buildx-action - Update #1774130566": {
+      "jobs": 1,
+      "seconds": 33.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.55
+    },
+    "github_actions in / for docker/build-push-action - Update #1774130480": {
+      "jobs": 1,
+      "seconds": 31.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.52
+    },
+    "github_actions in / for actions/setup-python - Update #1774130438": {
+      "jobs": 1,
+      "seconds": 32.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.53
+    },
+    "github_actions in / for azure/login - Update #1774130446": {
+      "jobs": 1,
+      "seconds": 38.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.63
+    },
+    "github_actions in / for hashicorp/setup-terraform - Update #1774130142": {
+      "jobs": 1,
+      "seconds": 31.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.52
+    },
+    "docker in /. - Update #1773849934": {
+      "jobs": 1,
+      "seconds": 24.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.4
+    },
+    "github_actions in /. - Update #1773849923": {
+      "jobs": 1,
+      "seconds": 67.0,
+      "rounded_job_minutes": 2,
+      "runs": 1,
+      "minutes": 1.12
+    },
+    "pip in /. - Update #1773849913": {
+      "jobs": 1,
+      "seconds": 47.0,
+      "rounded_job_minutes": 1,
+      "runs": 1,
+      "minutes": 0.78
+    }
+  },
+  "operations_runs": {
+    "48497516743": {
+      "seconds": 59.0,
+      "rounded_job_minutes": 2,
+      "event": "schedule",
+      "created_at": "2026-12-10T07:39:30Z"
+    },
+    "48394453802": {
+      "seconds": 48.0,
+      "rounded_job_minutes": 2,
+      "event": "workflow_dispatch",
+      "created_at": "2026-12-09T20:10:00Z"
+    },
+    "48389852016": {
+      "seconds": 72.0,
+      "rounded_job_minutes": 2,
+      "event": "workflow_dispatch",
+      "created_at": "2026-12-09T19:46:29Z"
+    },
+    "48388525905": {
+      "seconds": 53.0,
+      "rounded_job_minutes": 2,
+      "event": "workflow_dispatch",
+      "created_at": "2026-12-09T19:39:44Z"
+    },
+    "48382857773": {
+      "seconds": 62.0,
+      "rounded_job_minutes": 2,
+      "event": "workflow_dispatch",
+      "created_at": "2026-12-09T19:11:17Z"
+    }
+  },
+  "declared_class_budget": null,
+  "billing_amount_not_collected": true,
+  "repository_visibility": "public",
+  "observed_runner_labels": [
+    "ubuntu-latest"
+  ],
+  "billing_reference": "https://docs.github.com/en/actions/concepts/billing-and-usage",
+  "billing_note": "Standard runner compute is free for public repositories; no organization invoice collected."
+}

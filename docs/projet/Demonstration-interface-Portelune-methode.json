@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "prepared_at_utc": "2026-12-10T07:45:40.615282+00:00",
+  "video": {
+    "file": "Video_final.mov",
+    "bytes": 60310549,
+    "sha256": "41112b3d45bcfe465f0432c0e4d14f07ea39cf46f5421c5429c8020bce17d8a4",
+    "source_sha256": "41112b3d45bcfe465f0432c0e4d14f07ea39cf46f5421c5429c8020bce17d8a4",
+    "source_name": "Documents/Video_final.mov",
+    "duration_seconds": 227.59,
+    "resolution": [
+      1280,
+      832
+    ],
+    "audio": false,
+    "provided_by": "cher0ku93",
+    "unchanged_copy": true,
+    "method": "Fichier fourni par Ilyès le 10/12/2026 après sa propre compression. Copie binaire identique ; aucun réencodage, montage, masque ou changement de métadonnées effectué pour ce dépôt."
+  },
+  "presentation": {
+    "file": "Soutenance-Portelune.pptx",
+    "bytes": 1528884,
+    "sha256": "9d34213022f89a1223b65d0501929339ee3697ff6c606e4fa91625cf5b0ee978",
+    "slides": 15,
+    "main_slides": 8,
+    "appendices": 7,
+    "speaker_notes_included": true,
+    "planned_talk_seconds": 300,
+    "editable_text_and_tables": true
+  },
+  "application_or_infrastructure_changed": false
+}
