@@ -5,14 +5,14 @@ Périmètre confirmé : E1–E5 ; E6 retirée. Documents fictifs uniquement. Sup
 ## Support et méthode
 
 - [PowerPoint de soutenance : huit diapositives principales et sept annexes](Soutenance-Portelune.pptx). Les notes contiennent le texte à dire, les transitions, les temps de parole et les sources ; les annexes couvrent les cinq décisions, les questions du jury et les preuves cliquables.
-- [Capture réelle de l’interface : parcours agent et candidat](Demonstration-interface-Portelune.mp4), 3 min 47,6 s, sans audio. Connexion GitHub, demande, dépôt d’un PDF d’exemple, consultation, décision et refus d’un nouveau dépôt après clôture. C’est la vidéo de secours principale.
-- [Empreintes et méthode de la copie publiée](Demonstration-interface-Portelune-methode.json). L’original de l’utilisateur reste conservé hors dépôt ; la copie est compressée, avec des masques de confidentialité sur les codes, liens temporaires et éléments du bureau. La chronologie du parcours et ses résultats ne sont pas remplacés.
+- [Capture réelle de l’interface : parcours agent et candidat](Video_final.mov), 3 min 47,6 s, sans audio. Connexion GitHub, demande, dépôt d’un PDF d’exemple, consultation, décision et refus d’un nouveau dépôt après clôture. C’est la vidéo de secours principale.
+- [Empreintes et méthode de la copie publiée](Demonstration-interface-Portelune-methode.json). Le fichier fourni dans Documents a été compressé par Ilyès. Il est publié tel quel, sans montage, masque, réencodage ni modification de métadonnées. Son SHA-256 est identique à celui du fichier fourni.
 - [Guide oral : procédé, choix et répartition proposée](Guide-soutenance-Portelune.pdf).
 - [Restitution API historique de trois minutes](Demonstration-API-Portelune-3min.mp4).
 - [Méthode et empreintes de cette restitution API](Demonstration-API-Portelune-methode.json).
 - [Architecture en image](architecture.svg) et [preuves](preuves.md).
 
-La vidéo de l’interface est l’enregistrement utilisateur du 09/12/2026. Le PDF calendrier y sert de document d’exemple ; aucune pièce de candidature réelle n’est utilisée. Elle ne prouve pas à elle seule le digest de production : utiliser les preuves de livraison datées séparément. La restitution API complémentaire présente, elle, les réponses réellement enregistrées par HTTPS avec un PDF fictif sur `da9f813a1be7ec327dba99ca91f9bede2ca7fc9b` ; elle n’est pas une capture du navigateur. Ces deux vidéos ne doivent pas être confondues.
+La vidéo de l’interface est l’enregistrement utilisateur du 09/12/2026, fourni dans sa version compressée par Ilyès le 10/12/2026. Le PDF calendrier y sert de document d’exemple ; aucune pièce de candidature réelle n’est utilisée. Elle ne prouve pas à elle seule le digest de production : utiliser les preuves de livraison datées séparément. La restitution API complémentaire présente, elle, les réponses réellement enregistrées par HTTPS avec un PDF fictif sur `da9f813a1be7ec327dba99ca91f9bede2ca7fc9b` ; elle n’est pas une capture du navigateur. Ces deux vidéos ne doivent pas être confondues.
 
 ## Preuves de chaîne à préparer avant l’oral
 

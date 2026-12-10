@@ -1,57 +1,31 @@
 {
-  "schema_version": 1,
-  "prepared_at_utc": "2026-12-09T21:59:17.965402+00:00",
+  "schema_version": 2,
+  "prepared_at_utc": "2026-12-10T07:45:40.615282+00:00",
   "video": {
-    "file": "Demonstration-interface-Portelune.mp4",
-    "sha256": "a1f14d90e9967472cca1c281f6788034a919e63b69e6478065d3e636ba58a5bd",
-    "bytes": 4167919,
-    "duration_seconds": 227.6,
+    "file": "Video_final.mov",
+    "bytes": 60310549,
+    "sha256": "41112b3d45bcfe465f0432c0e4d14f07ea39cf46f5421c5429c8020bce17d8a4",
+    "source_sha256": "41112b3d45bcfe465f0432c0e4d14f07ea39cf46f5421c5429c8020bce17d8a4",
+    "source_name": "Documents/Video_final.mov",
+    "duration_seconds": 227.59,
     "resolution": [
-      1664,
-      1080
+      1280,
+      832
     ],
-    "fps": 20,
     "audio": false,
-    "original_sha256": "86e0bab8f0889d2e54445c634e19df7d3aae8862854483ae2de4c1d6f0f44495",
-    "original_kept_outside_repository": true,
-    "recording_by": "cher0ku93",
-    "recorded_on": "2026-12-09",
-    "method": "Capture écran utilisateur réelle. Chronologie complète conservée ; compression et masques de confidentialité uniquement. Aucun résultat applicatif remplacé.",
-    "privacy_masks": [
-      "barres du navigateur et bureau",
-      "code de connexion",
-      "texte du lien temporaire",
-      "sélecteur de fichiers local"
-    ],
-    "validation": {
-      "complete_decode": "passed",
-      "sampled_visual_review_seconds": [
-        20,
-        60,
-        100,
-        140,
-        180,
-        220
-      ],
-      "upload_success_visible": true,
-      "decision_visible": true,
-      "post_decision_410_visible": true
-    },
-    "limitations": [
-      "Durée supérieure au créneau de démonstration de trois minutes : préparer des extraits et un contrôle de chaîne déjà exécuté.",
-      "Ce film ne prouve pas à lui seul un digest Azure ni la suppression après trente jours réels."
-    ]
+    "provided_by": "cher0ku93",
+    "unchanged_copy": true,
+    "method": "Fichier fourni par Ilyès le 10/12/2026 après sa propre compression. Copie binaire identique ; aucun réencodage, montage, masque ou changement de métadonnées effectué pour ce dépôt."
   },
   "presentation": {
     "file": "Soutenance-Portelune.pptx",
-    "sha256": "9d34213022f89a1223b65d0501929339ee3697ff6c606e4fa91625cf5b0ee978",
     "bytes": 1528884,
+    "sha256": "9d34213022f89a1223b65d0501929339ee3697ff6c606e4fa91625cf5b0ee978",
     "slides": 15,
     "main_slides": 8,
     "appendices": 7,
     "speaker_notes_included": true,
     "planned_talk_seconds": 300,
-    "method": "Copie PowerPoint du support préparé dans le lecteur ; export local de secours après absence de fichier dans l’export du lecteur.",
     "editable_text_and_tables": true
   },
   "application_or_infrastructure_changed": false
