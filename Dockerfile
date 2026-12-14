@@ -1,5 +1,5 @@
 # Base index digest verified from Docker Hub; updates are reviewed through Dependabot.
-FROM python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+FROM python:3.13-alpine@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d
 ARG BUILD_COMMIT=unbuilt
 ARG BUILD_RUN_URL=unbuilt
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORTELUNE_ENV=production \
